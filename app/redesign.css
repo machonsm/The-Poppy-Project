@@ -165,12 +165,14 @@ button, summary { cursor: pointer; }
 .pp-map__copy h2 em { color: var(--linen); }
 .pp-map__description { max-width: 410px; margin: 28px 0; color: rgba(253, 251, 247, .78); font-size: var(--pp-body-size); line-height: var(--pp-body-leading); }
 .pp-map__edition { display: block; color: var(--linen); font-size: 13px; font-weight: 500; line-height: 18px; letter-spacing: .08em; margin-bottom: 16px; }
+.pp-map .pp-button:disabled { cursor: not-allowed; opacity: .7; transform: none; }
+.pp-map .pp-button:disabled:hover { color: var(--pitch); background: var(--bone); border-color: var(--bone); }
 .pp-map__file { display: block; font-size: 13px; line-height: 18px; color: rgba(253, 251, 247, .65); margin-top: 12px; }
 .pp-map__join { font-size: var(--pp-body-size); line-height: var(--pp-body-leading); margin: 44px 0 0; color: rgba(253, 251, 247, .75); }
 .pp-map__join a { display: inline-block; margin-left: 4px; color: var(--bone); border-bottom: 1px solid rgba(253, 251, 247, .45); }
 .pp-map-art { position: relative; display: block; width: min(100%, 420px); margin-inline: auto; }
 .pp-map-art__poster { display: block; width: 100%; height: auto; box-shadow: 0 18px 45px rgba(26, 10, 10, .24); transition: transform .55s var(--pp-ease), box-shadow .55s var(--pp-ease); }
-.pp-map-art:hover .pp-map-art__poster, .pp-map-art:focus-visible .pp-map-art__poster { transform: translateY(-5px); box-shadow: 0 24px 50px rgba(26, 10, 10, .3); }
+a.pp-map-art:hover .pp-map-art__poster, a.pp-map-art:focus-visible .pp-map-art__poster { transform: translateY(-5px); box-shadow: 0 24px 50px rgba(26, 10, 10, .3); }
 .pp-map-art__caption { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-top: 17px; color: var(--bone); font-family: var(--font-sans); font-size: 13px; line-height: 18px; }
 .pp-map-art__caption svg { flex-shrink: 0; }
 

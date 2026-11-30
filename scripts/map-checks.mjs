@@ -44,9 +44,16 @@ export async function checkCompanyMap({ send, evaluate, navigate, until, delay }
       assert.equal(await evaluate("document.querySelectorAll('a.pfe-company').length"), 39);
       assert.equal(await evaluate("document.querySelectorAll('.pfe-company--unlinked').length"), 2);
       assert(await evaluate("Array.from(document.querySelectorAll('a.pfe-company')).every(a => a.href.startsWith('https://') && a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'))"), "Company website links are invalid");
-      assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), "#firmy");
-      await evaluate("document.querySelector('.pp-hero__map-link').click()");
-      await until(() => evaluate("Math.abs(document.querySelector('#firmy').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().height - 16) < 4"), "Map link did not align below the header");
+      const previewReport = await evaluate("!!document.querySelector('#mapa [data-download-kind=report]')");
+      assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), previewReport ? "#mapa" : "#firmy");
+      const openMap = () => evaluate("(() => { if (getComputedStyle(document.querySelector('.pp-nav')).display === 'none') document.querySelector('.pp-menu-toggle').click(); Array.from(document.querySelectorAll('.pp-nav a')).find(a => a.hash === '#firmy').click(); })()");
+      const mapAligned = () => evaluate("Math.abs(document.querySelector('#firmy').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3");
+      await openMap();
+      await until(mapAligned, "Map navigation exposed the previous red section below the header");
+      await navigate(language === "pl" ? "/materialy/" : "/en/resources/");
+      await openMap();
+      await until(() => evaluate("!!document.querySelector('#firmy')"), "Cross-page map navigation failed");
+      await until(mapAligned, "Cross-page map link exposed the previous red section below the header");
       await delay(300);
       if (process.env.POPPY_MAP_SCREENSHOTS && language === "pl") {
         const clip = await evaluate(`(() => { const r = document.querySelector('.pfe-map').getBoundingClientRect(); return { x: r.x + scrollX, y: r.y + scrollY, width: r.width, height: r.height, scale: 1 }; })()`);
@@ -121,7 +128,7 @@ export async function checkCompanyMap({ send, evaluate, navigate, until, delay }
       await evaluate("document.querySelector('.pfe-empty button').click()");
       await until(async () => (await count()) === total, "Empty-state reset failed");
       assert(await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "Horizontal page overflow");
-      assert(await evaluate("!!document.querySelector('#mapa a[download]')"), "Existing PDF download missing");
+      assert(await evaluate("!!document.querySelector('#mapa a[download], #mapa button[disabled][data-download-kind=report]')"), "Download or pending report button missing");
       console.log(`PASS: ${language} ${screen.width}px latest CSV, direct links, missing websites, city filters, variable circles, unknown locations and responsive layout`);
     }
   }

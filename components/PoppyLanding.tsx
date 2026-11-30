@@ -23,6 +23,7 @@ import { usePoppyLanguage } from "@/lib/use-poppy-language";
 import type { PoppyLanguage } from "@/lib/language-routes";
 import { links } from "@/data/links";
 import { mapAssets } from "@/data/map-assets";
+import { reportAssets } from "@/data/report-assets";
 import { PRIVACY_VERSION, privacyRoutes } from "@/data/privacy";
 
 type EventFilter = "all" | EventRegion;
@@ -52,9 +53,9 @@ const content = {
       { label: "Artykuły", href: "/artykuly/" },
       { label: "Podcast", href: "/podcast/" }
     ],
-    mapTitle: <>Mapa Polskiego<br /><em>FemTechu 2025.</em></>,
-    mapBody: <><strong>Pobierz naszą autorską mapę FemTechu w Polsce.</strong><br /><br />To pierwsze zestawienie polskiego ekosystemu stworzone w oparciu o dostępne informacje i naszą bieżącą wiedzę o tej branży!</>,
-    mapName: "Mapa Polskiego FemTechu", mapDownload: "Pobierz mapę", mapFree: "Edycja 2025 · Bezpłatny dostęp", mapFile: "Dokument · PDF", mapJoin: "Twojej firmy jeszcze tu nie ma?", mapJoinCta: "Daj nam znać",
+    mapTitle: isStaging ? <>Raport FemTech<br /><em>w Polsce 2026</em></> : <>Mapa Polskiego<br /><em>FemTechu 2025.</em></>,
+    mapBody: isStaging ? <><strong>Pobierz nasz autorski raport o FemTechu w Polsce.</strong><br /><br />Pierwszy raport poświęcony ekosystemowi FemTech w Polsce. Poznaj lokalne firmy, obszary innowacji i perspektywy rozwoju rynku technologii dla zdrowia kobiet.</> : <><strong>Pobierz naszą autorską mapę FemTechu w Polsce.</strong><br /><br />To pierwsze zestawienie polskiego ekosystemu stworzone w oparciu o dostępne informacje i naszą bieżącą wiedzę o tej branży!</>,
+    mapName: isStaging ? "Raport FemTech w Polsce" : "Mapa Polskiego FemTechu", mapDownload: isStaging ? "Pobierz raport" : "Pobierz mapę", mapFree: isStaging ? "Edycja 2026 · Bezpłatny dostęp" : "Edycja 2025 · Bezpłatny dostęp", mapFile: "Dokument · PDF", reportPending: "PDF wkrótce", mapJoin: "Twojej firmy jeszcze tu nie ma?", mapJoinCta: "Daj nam znać",
     eventsTitle: <>Dobre spotkania.<br /><em>Nowe możliwości.</em></>,
     eventsBody: null, filters: ["Wszystkie", "Polska", "Europa", "Świat", "Online"], noEvents: "Na razie nie ma wydarzeń w tej kategorii.", showAllEvents: "Zobacz wszystkie", eventDate: "Data", eventName: "Wydarzenie", eventLocation: "Miejsce", eventOpen: "Zobacz wydarzenie", eventNote: "Kalendarz branżowy · Informacje i rejestracja na stronach organizatorów.",
     contactTitle: <>Zmiana potrzebuje ludzi.<br /><em>Takich jak Ty.</em></>,
@@ -83,9 +84,9 @@ const content = {
       { label: "Articles", href: "/en/articles/" },
       { label: "Podcast", href: "/en/podcast/" }
     ],
-    mapTitle: <>Polish FemTech<br /><em>Map 2025.</em></>,
-    mapBody: <><strong>Download our original map of Poland’s FemTech ecosystem.</strong><br /><br />It is the first overview of the Polish ecosystem created from publicly available information and our current knowledge of the sector.</>,
-    mapName: "Polish FemTech Map", mapDownload: "Download the map", mapFree: "2025 edition · Free access", mapFile: "Document · PDF", mapJoin: "Don’t see your company yet?", mapJoinCta: "Let us know",
+    mapTitle: isStaging ? <>FemTech in Poland<br /><em>Report 2026</em></> : <>Polish FemTech<br /><em>Map 2025.</em></>,
+    mapBody: isStaging ? <><strong>Download our original report on FemTech in Poland.</strong><br /><br />The first report dedicated to Poland’s FemTech ecosystem. Discover local companies, areas of innovation and growth opportunities in technologies for women’s health.</> : <><strong>Download our original map of Poland’s FemTech ecosystem.</strong><br /><br />It is the first overview of the Polish ecosystem created from publicly available information and our current knowledge of the sector.</>,
+    mapName: isStaging ? "FemTech in Poland Report" : "Polish FemTech Map", mapDownload: isStaging ? "Download the report" : "Download the map", mapFree: isStaging ? "2026 edition · Free access" : "2025 edition · Free access", mapFile: "Document · PDF", reportPending: "PDF coming soon", mapJoin: "Don’t see your company yet?", mapJoinCta: "Let us know",
     eventsTitle: <>Great encounters.<br /><em>New possibilities.</em></>,
     eventsBody: null, filters: ["All events", "Poland", "Europe", "World", "Online"], noEvents: "No events in this category yet.", showAllEvents: "View all events", eventDate: "Date", eventName: "Event", eventLocation: "Location", eventOpen: "View event", eventNote: "Industry calendar · Details and registration on organisers’ websites.",
     contactTitle: <>Change needs people.<br /><em>People like you.</em></>,
@@ -109,8 +110,18 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   usePoppyHover(mark);
   usePoppyScroll(root);
   const c = content[language];
-  const mapAsset = mapAssets[language];
-  const mapTarget = siteFeatures.companyMap ? "firmy" : "mapa";
+  const mapAsset = isStaging ? reportAssets[language] : { ...mapAssets[language], width: 595, height: 842 };
+  const mapTarget = isStaging ? "mapa" : siteFeatures.companyMap ? "firmy" : "mapa";
+  const publicationYear = isStaging ? 2026 : 2025;
+  const downloadAttributes = {
+    "data-download-id": isStaging ? "polish-femtech-report-2026" : "polish-femtech-map-2025",
+    "data-download-kind": isStaging ? "report" : "map",
+    "data-document-language": language,
+  };
+  const publicationCover = <>
+    <Image className="pp-map-art__poster" src={mapAsset.poster} alt={`${c.mapName} ${publicationYear}`} width={mapAsset.width} height={mapAsset.height} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 40vw, 420px" />
+    <span className="pp-map-art__caption"><span>{c.mapName} · {publicationYear}</span>{mapAsset.pdf && <Download size={18} aria-hidden="true" />}</span>
+  </>;
   const today = useSyncExternalStore(subscribeEventDay, currentEventDay, () => initialEventDay);
   const upcomingEvents = today ? events.filter(event => isUpcomingEvent(event, today)) : [];
   const visibleEvents = filter === "all" ? upcomingEvents : upcomingEvents.filter(event => event.region === filter);
@@ -247,8 +258,17 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
         {siteFeatures.mapDownload &&
         <section className="pp-map pp-section" id="mapa" aria-labelledby="map-heading">
           <div className="pp-container pp-map__grid">
-            <div className="pp-map__copy" data-reveal><h2 id="map-heading">{c.mapTitle}</h2><p className="pp-map__description">{c.mapBody}</p><span className="pp-map__edition">{c.mapFree}</span><a data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename} data-download-id="polish-femtech-map-2025" data-download-kind="map" data-document-language={language}>{c.mapDownload}</a><span className="pp-map__file">{c.mapFile}</span><p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p></div>
-            <a href={mapAsset.pdf} download={mapAsset.filename} data-download-id="polish-femtech-map-2025" data-download-kind="map" data-document-language={language} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal><Image className="pp-map-art__poster" src={mapAsset.poster} alt={c.mapName + " 2025"} width={595} height={842} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 40vw, 420px" /><span className="pp-map-art__caption"><span>{c.mapName} · 2025</span><Download size={18} aria-hidden="true" /></span></a>
+            <div className="pp-map__copy" data-reveal>
+              <h2 id="map-heading">{c.mapTitle}</h2>
+              <p className="pp-map__description">{c.mapBody}</p>
+              <span className="pp-map__edition">{c.mapFree}</span>
+              {mapAsset.pdf ? <a {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a> :
+                <button {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" type="button" disabled aria-describedby="report-file-status">{c.mapDownload}</button>}
+              <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>
+              <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
+            </div>
+            {mapAsset.pdf ? <a {...downloadAttributes} href={mapAsset.pdf} download={mapAsset.filename} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
+              <div className="pp-map-art" data-reveal>{publicationCover}</div>}
           </div>
         </section>
         }
