@@ -43,7 +43,7 @@ export function usePoppyScroll(rootRef: RefObject<HTMLDivElement | null>) {
         // natural document position, so anchor navigation remains exact.
         targetTop = mapStack.getBoundingClientRect().top + window.scrollY;
       }
-      if (target.matches(".pp-contact, .pfe")) {
+      if (target.matches(".pp-contact, .pfe, .pp-map")) {
         // These sections meet the sticky header without showing a strip of
         // the previous section. One pixel of overlap avoids subpixel seams.
         offset = Math.max(0, headerHeight - 1);

@@ -3,6 +3,33 @@ import { writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 
+export async function checkReportNavigation({ send, evaluate, navigate, until, delay }) {
+  const aligned = () => evaluate("(() => { const section = document.querySelector('#mapa'); const header = document.querySelector('.pp-header'); return !!section && Math.abs(section.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 2; })()");
+  for (const motion of ["no-preference", "reduce"]) {
+    await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion }] });
+    for (const width of [390, 1440, 2560]) {
+      await send("Emulation.setDeviceMetricsOverride", { width, height: 1000, deviceScaleFactor: 1, mobile: false });
+      for (const language of ["pl", "en"]) {
+        if (await evaluate("location.origin !== 'null'")) await evaluate("localStorage.removeItem('poppy-language')");
+        await navigate(language === "pl" ? "/" : "/en/");
+        await evaluate("document.querySelector('.poppy-cookie button')?.click()");
+        assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), "#mapa");
+        await evaluate("document.querySelector('.pp-hero__map-link').click()");
+        await until(aligned, "Report button exposed a strip of the previous section");
+        await delay(200);
+        assert(await aligned(), "Report anchor moved after scrolling settled");
+
+        await navigate(language === "pl" ? "/materialy/" : "/en/resources/");
+        await evaluate("location.assign(new URL('../#mapa', location.href).href)");
+        await until(aligned, "Direct report anchor from another page exposed the previous section");
+        await delay(200);
+        assert(await aligned(), "Report deep link moved after the page settled");
+        console.log(`PASS: ${language} ${width}px ${motion} report button and deep link meet the header without a strip`);
+      }
+    }
+  }
+}
+
 export async function checkCompanyMap({ send, evaluate, navigate, until, delay }) {
   const setSearch = value => evaluate(`(() => {
     const input = document.querySelector('.pfe-search input');

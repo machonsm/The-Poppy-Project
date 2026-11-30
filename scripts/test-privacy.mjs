@@ -114,6 +114,9 @@ try {
   } else if (process.env.POPPY_TEST_SCENARIO === "downloads") {
     const { checkDownloads } = await import("./download-checks.mjs");
     await checkDownloads({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "report-navigation") {
+    const { checkReportNavigation } = await import("./map-checks.mjs");
+    await checkReportNavigation({ send, evaluate, navigate, until, delay });
   } else if (process.env.POPPY_TEST_SCENARIO === "map") {
     const { checkCompanyMap } = await import("./map-checks.mjs");
     await checkCompanyMap({ send, evaluate, navigate, until, delay });
