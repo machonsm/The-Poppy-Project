@@ -25,11 +25,15 @@ export async function checkLanguages({ send, evaluate, navigate, until, delay, b
   }
 
   // A saved preference takes the replace path rather than the toggle's push.
+  // Slow responses expose cancellation by the library's filter URL update.
+  await send('Network.enable');
+  await send('Network.emulateNetworkConditions',{offline:false,latency:100,downloadThroughput:-1,uploadThroughput:-1});
   await evaluate("localStorage.setItem('poppy-language','en')");
   await send('Page.navigate',{url:await evaluate(`location.origin + ${JSON.stringify(basePath + '/materialy/?years=2026#biblioteka')}`)});
   await ready('/en/resources/','en');
   assert.equal(await evaluate('location.search'),'?years=2026');
   assert.equal(await evaluate('location.hash'),'#biblioteka');
+  await send('Network.emulateNetworkConditions',{offline:false,latency:0,downloadThroughput:-1,uploadThroughput:-1});
   await evaluate("document.querySelector('.pp-language-toggle button[lang=pl]').click()");
   await ready('/materialy/','pl');
   assert.equal(await evaluate('location.search'),'?years=2026');
