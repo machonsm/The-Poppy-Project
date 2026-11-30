@@ -21,10 +21,20 @@ assert(existsSync(path.join(exportRoot, "polityka-prywatnosci/index.html")), "Ru
 const profile = await mkdtemp(path.join(tmpdir(), "poppy-privacy-"));
 const server = http.createServer(async (request, response) => {
   try {
-    let pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const requestUrl = new URL(request.url, "http://localhost");
+    let pathname = decodeURIComponent(requestUrl.pathname);
     if (testBasePath) {
+      if (pathname === testBasePath) {
+        response.writeHead(308, { Location: testBasePath + "/" + requestUrl.search });
+        response.end(); return;
+      }
       if (!pathname.startsWith(testBasePath + "/")) throw new Error("Missing site base path");
       pathname = pathname.slice(testBasePath.length);
+    }
+    // Match GitHub Pages' directory redirects, including router fallbacks.
+    if (!pathname.endsWith("/") && !path.extname(pathname)) {
+      response.writeHead(308, { Location: testBasePath + pathname + "/" + requestUrl.search });
+      response.end(); return;
     }
     const filename = path.resolve(exportRoot, `.${pathname.endsWith("/") ? pathname + "index.html" : pathname}`);
     if (!filename.startsWith(exportRoot + path.sep)) throw new Error("Invalid path");
@@ -92,7 +102,10 @@ try {
   const analyticsRequests = () => external.filter(url => /googletagmanager|google-analytics|goatcounter|gc\.zgo\.at/.test(url));
   const spotifyRequests = () => external.filter(url => /(?:^https?:\/\/)(?:[^/]+\.)?spotify\.com\//.test(url));
 
-  if (process.env.POPPY_TEST_SCENARIO === "staging-analytics") {
+  if (process.env.POPPY_TEST_SCENARIO === "languages") {
+    const { checkLanguages } = await import("./language-checks.mjs");
+    await checkLanguages({ send, evaluate, navigate, until, delay, basePath: testBasePath });
+  } else if (process.env.POPPY_TEST_SCENARIO === "staging-analytics") {
     const { checkStagingAnalytics } = await import("./staging-checks.mjs");
     await checkStagingAnalytics({ send, evaluate, navigate, until, delay });
   } else if (process.env.POPPY_TEST_SCENARIO === "staging") {

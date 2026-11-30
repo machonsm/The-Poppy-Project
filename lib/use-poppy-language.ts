@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
-import { languageFromPath, localizedPath, type PoppyLanguage } from "@/lib/language-routes";
+import { languageFromPath, localizedRoute, type PoppyLanguage } from "@/lib/language-routes";
 
 const languageStorageKey = "poppy-language";
 export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
@@ -21,7 +21,7 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
     try {
       const savedLanguage = window.localStorage.getItem(languageStorageKey);
       if ((savedLanguage === "pl" || savedLanguage === "en") && savedLanguage !== language) {
-        const targetPath = localizedPath(window.location.pathname, savedLanguage);
+        const targetPath = localizedRoute(window.location.pathname, savedLanguage);
         router.replace(`${targetPath}${window.location.search}${window.location.hash}`);
       }
     } catch {
@@ -36,7 +36,7 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
     } catch {
       // The selection still applies to the current document without persistence.
     }
-    const targetPath = localizedPath(window.location.pathname, nextLanguage);
+    const targetPath = localizedRoute(window.location.pathname, nextLanguage);
     const target = `${targetPath}${window.location.search}${window.location.hash}`;
     router.push(target);
   }, [router]);
