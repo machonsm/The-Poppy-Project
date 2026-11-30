@@ -25,7 +25,7 @@ jobs:
       pages: read
     env:
       NEXT_PUBLIC_SITE_ENV: staging
-      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.STAGING_GA_MEASUREMENT_ID }}
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.STAGING_GA_MEASUREMENT_ID || secrets.STAGING_GA_MEASUREMENT_ID }}
       NEXT_PUBLIC_SITE_URL: https://machonsm.github.io/poppy-staging
       CMS_COMPANIES_SHEET_URL: ${{ secrets.STAGING_COMPANIES_SHEET_URL }}
       CMS_EVENTS_SHEET_URL: ${{ secrets.STAGING_EVENTS_SHEET_URL }}

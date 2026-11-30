@@ -1,4 +1,18 @@
 import assert from 'node:assert/strict';
+import { checkDownloads } from './download-checks.mjs';
+
+export async function checkStagingAnalytics(context) {
+  const expected = process.env.POPPY_TEST_GA_ID;
+  assert(expected && /^G-[A-Z0-9]+$/.test(expected) && expected !== 'G-ECRT7MG1R3', 'Supply the separate testing measurement ID');
+  await checkDownloads(context);
+  const configuration = await context.evaluate("Array.from(window.dataLayer || []).map(args=>Array.from(args)).filter(args=>args[0]==='config')");
+  assert.equal(configuration.length,1,'Analytics configured more than once');
+  assert.equal(configuration[0][1],expected,'Download tracking is using the wrong GA property');
+  assert.equal(configuration[0][2].debug_mode,true,'Staging DebugView mode missing');
+  assert(await context.evaluate("!document.querySelector('script[data-goatcounter]')"),'Production GoatCounter loaded on staging');
+  assert(await context.evaluate("document.querySelector('.pp-staging-notice')?.textContent.includes('Test Analytics configured')"),'Configured test notice missing');
+  console.log(`PASS: consent-gated staging uses ${expected}, debug mode enabled, no production counters`);
+}
 
 export async function checkStaging({ evaluate, navigate, until, delay, missingRequests }) {
   await navigate('/');

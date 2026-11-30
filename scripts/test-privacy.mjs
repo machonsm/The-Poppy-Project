@@ -92,7 +92,10 @@ try {
   const analyticsRequests = () => external.filter(url => /googletagmanager|google-analytics|goatcounter|gc\.zgo\.at/.test(url));
   const spotifyRequests = () => external.filter(url => /(?:^https?:\/\/)(?:[^/]+\.)?spotify\.com\//.test(url));
 
-  if (process.env.POPPY_TEST_SCENARIO === "staging") {
+  if (process.env.POPPY_TEST_SCENARIO === "staging-analytics") {
+    const { checkStagingAnalytics } = await import("./staging-checks.mjs");
+    await checkStagingAnalytics({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "staging") {
     const { checkStaging } = await import("./staging-checks.mjs");
     await checkStaging({ evaluate, navigate, until, delay, missingRequests });
   } else if (process.env.POPPY_TEST_SCENARIO === "downloads") {
@@ -110,7 +113,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length"), 0, "Spotify loaded before a cookie choice");
   assert.equal(spotifyRequests().length, 0, "Spotify requested before consent");
   assert.equal(analyticsRequests().length, 0, "Our analytics requested before consent");
-  await evaluate("localStorage.setItem('poppy-cookie-consent-v3', JSON.stringify({version:'2026-11-06',at:Date.now(),analytics:false,external:true}))");
+  await evaluate("localStorage.setItem('poppy-cookie-consent-v3', JSON.stringify({version:'2026-11-06.1',at:Date.now(),analytics:false,external:true}))");
   await navigate("/podcast/");
   await until(banner, "Previous notice version did not require a new choice");
   assert.equal(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length"), 0, "Old newsletter-only consent enabled Spotify");
@@ -203,7 +206,7 @@ try {
 
   await navigate("/");
   assert(await evaluate("!!document.querySelector('#zglos-firme a[href*=\"polityka-prywatnosci\"]') && !document.querySelector('#zglos-firme input[name=\"consent\"]')"));
-  assert(await evaluate("!!document.querySelector('input[name=\"privacy_notice_version\"][value=\"2026-11-06.1\"]')"));
+  assert(await evaluate("!!document.querySelector('input[name=\"privacy_notice_version\"][value=\"2026-11-30.1\"]')"));
   assert.equal(await evaluate("document.querySelectorAll('[data-supascribe-embed-id], script[src*=\"js.supascribe.com\"]').length"), 0, "Newsletter embed loaded despite remembered refusal");
   console.log("PASS: company notice/version and newsletter privacy gate");
   }

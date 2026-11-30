@@ -52,9 +52,8 @@ Go to **Settings → Secrets and variables → Actions → New repository secret
 | `STAGING_RESOURCES_SHEET_URL` | Link to Resources tab, including its gid |
 | `STAGING_DRIVE_FOLDER_ID` | ID after `/folders/` in the test covers folder URL |
 | `STAGING_GOOGLE_SERVICE_ACCOUNT_JSON` | Service-account JSON credentials |
-| `STAGING_GA_MEASUREMENT_ID` | Optional new GA4 test property's measurement ID |
 
-Leave the Analytics secret empty until the testing property exists. Staging disables the production GA ID and GoatCounter. When a separate valid test ID is supplied, Analytics loads only after consent and uses debug mode so you can inspect events in the test property's DebugView. Do not use the live `G-ECRT7MG1R3` ID on staging; it is rejected by the preview configuration.
+For Analytics, use **Settings → Secrets and variables → Actions → Variables → New repository variable** and set `STAGING_GA_MEASUREMENT_ID` to the separate testing property's measurement ID. This is a public configuration ID, not a private key. The workflow also supports a secret with that name for compatibility; a variable takes priority. Leave it unset until the testing property exists. Staging disables the production GA ID and GoatCounter. With a valid test ID, Analytics loads only after consent and uses debug mode so you can inspect events in the test property's DebugView. The live `G-ECRT7MG1R3` ID is rejected by staging.
 
 Then open **Actions → Publish Poppy staging → Run workflow**. The build validates content, downloads original cover images, exports the site and publishes the preview. A missing configuration initially uses saved content; a configured but invalid source fails the build before deployment. Daily refreshes run at 06:45 UTC, subject to GitHub scheduling delays.
 
