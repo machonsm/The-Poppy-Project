@@ -1,0 +1,680 @@
+{
+  "sectors": [
+    {
+      "id": "plodnosc-i-planowanie-rodziny",
+      "label": {
+        "pl": "Płodność i planowanie rodziny",
+        "en": "Fertility & family planning"
+      }
+    },
+    {
+      "id": "menopauza",
+      "label": {
+        "pl": "Menopauza",
+        "en": "Menopause"
+      }
+    },
+    {
+      "id": "endometrioza-i-choroby-pokrewne",
+      "label": {
+        "pl": "Endometrioza i choroby pokrewne",
+        "en": "Endometriosis & related conditions"
+      }
+    },
+    {
+      "id": "ciaza-porod-i-polog",
+      "label": {
+        "pl": "Ciąża, poród i połóg",
+        "en": "Pregnancy, birth & postpartum"
+      }
+    },
+    {
+      "id": "zdrowie-menstruacyjne-i-intymne",
+      "label": {
+        "pl": "Zdrowie menstruacyjne i intymne",
+        "en": "Menstrual & intimate health"
+      }
+    },
+    {
+      "id": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "label": {
+        "pl": "Zdrowie hormonalne i holistyczne (w tym PCOS i choroby przewlekłe)",
+        "en": "Hormonal & holistic health (including PCOS & chronic conditions)"
+      }
+    },
+    {
+      "id": "onkologia",
+      "label": {
+        "pl": "Onkologia",
+        "en": "Oncology"
+      }
+    },
+    {
+      "id": "zdrowie-dna-miednicy",
+      "label": {
+        "pl": "Zdrowie dna miednicy",
+        "en": "Pelvic floor health"
+      }
+    },
+    {
+      "id": "zdrowie-psychiczne-i-dobrostan",
+      "label": {
+        "pl": "Zdrowie psychiczne i dobrostan",
+        "en": "Mental health & wellbeing"
+      }
+    }
+  ],
+  "categories": [
+    {
+      "id": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "label": {
+        "pl": "Usługi technologiczne: Cyfrowe rozwiązania zdrowotne i aplikacje",
+        "en": "Technology services: Digital health solutions and apps"
+      }
+    },
+    {
+      "id": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "label": {
+        "pl": "Modele hybrydowe: Produkty fizyczne połączone z usługami cyfrowymi lub opieką",
+        "en": "Hybrid models: Physical products combined with digital services or care"
+      }
+    },
+    {
+      "id": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "label": {
+        "pl": "Urządzenia: Medyczne urządzenia i sprzęt diagnostyczny / terapeutyczny",
+        "en": "Devices: Medical devices and diagnostic / therapeutic equipment"
+      }
+    },
+    {
+      "id": "diagnostyka-narzedzia-do-wykrywania-monitorowania-i-diagnozowania",
+      "label": {
+        "pl": "Diagnostyka: Narzędzia do wykrywania, monitorowania i diagnozowania",
+        "en": "Diagnostics: Detection, monitoring and diagnostic tools"
+      }
+    },
+    {
+      "id": "biofarmaceutyki-leki-i-terapie-skierowane-do-kobiet",
+      "label": {
+        "pl": "Biofarmaceutyki: Leki i terapie skierowane do kobiet",
+        "en": "Biopharmaceuticals: Medicines and therapies for women"
+      }
+    }
+  ],
+  "companies": [
+    {
+      "id": "mim-fertility",
+      "name": "MIM Fertility",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://mimfertility.ai/"
+    },
+    {
+      "id": "iyoni",
+      "name": "iYoni",
+      "group": "poland",
+      "cityId": "olsztyn",
+      "location": {
+        "pl": "Olsztyn",
+        "en": "Olsztyn"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://iyoni.app/"
+    },
+    {
+      "id": "ovufriend",
+      "name": "OvuFriend",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://ovufriend.pl/"
+    },
+    {
+      "id": "my-ovu",
+      "name": "My Ovu",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://my-ovu.com/"
+    },
+    {
+      "id": "klinika-digna",
+      "name": "Klinika Digna",
+      "group": "poland",
+      "cityId": "krakow",
+      "location": {
+        "pl": "Kraków",
+        "en": "Kraków"
+      },
+      "assumedLocation": false,
+      "sectorId": "menopauza",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://digna.me/"
+    },
+    {
+      "id": "endome",
+      "name": "EndoMe",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "endometrioza-i-choroby-pokrewne",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://endome.pl/"
+    },
+    {
+      "id": "hugup",
+      "name": "HUGUP",
+      "group": "poland",
+      "cityId": "poznan",
+      "location": {
+        "pl": "Poznań",
+        "en": "Poznań"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://hugup.com/"
+    },
+    {
+      "id": "bestie",
+      "name": "Bestie",
+      "group": "poland",
+      "cityId": "szczecin",
+      "location": {
+        "pl": "Szczecin",
+        "en": "Szczecin"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://hibestie.pl/"
+    },
+    {
+      "id": "himommy",
+      "name": "HiMommy",
+      "group": "poland",
+      "cityId": "krakow",
+      "location": {
+        "pl": "Kraków",
+        "en": "Kraków"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://himommy.app/pl"
+    },
+    {
+      "id": "ora",
+      "name": "Ora",
+      "group": "poland",
+      "cityId": "gdansk",
+      "location": {
+        "pl": "Gdańsk",
+        "en": "Gdańsk"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://myora.pl/"
+    },
+    {
+      "id": "femfast",
+      "name": "FemFast",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://femfast.io/"
+    },
+    {
+      "id": "menopedia",
+      "name": "Menopedia",
+      "group": "poland",
+      "cityId": "krakow",
+      "location": {
+        "pl": "Kraków",
+        "en": "Kraków"
+      },
+      "assumedLocation": false,
+      "sectorId": "menopauza",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://www.menopedia.pl/"
+    },
+    {
+      "id": "menoscan",
+      "name": "Menoscan",
+      "group": "poland",
+      "cityId": "radom",
+      "location": {
+        "pl": "Radom",
+        "en": "Radom"
+      },
+      "assumedLocation": false,
+      "sectorId": "menopauza",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://menoscan.pl/"
+    },
+    {
+      "id": "oncobag",
+      "name": "OncoBag",
+      "group": "poland",
+      "cityId": "wroclaw",
+      "location": {
+        "pl": "Wrocław",
+        "en": "Wrocław"
+      },
+      "assumedLocation": false,
+      "sectorId": "onkologia",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://oncobag.pl/"
+    },
+    {
+      "id": "vitabloom",
+      "name": "Vitabloom",
+      "group": "poland",
+      "cityId": "wroclaw",
+      "location": {
+        "pl": "Wrocław",
+        "en": "Wrocław"
+      },
+      "assumedLocation": false,
+      "sectorId": "endometrioza-i-choroby-pokrewne",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://vitabloom.pl/"
+    },
+    {
+      "id": "ovu-cycles",
+      "name": "Ovu Cycles",
+      "group": "poland",
+      "cityId": "poznan",
+      "location": {
+        "pl": "Poznań",
+        "en": "Poznań"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://www.ovucycles.com/"
+    },
+    {
+      "id": "holos",
+      "name": "Holos",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://getholos.co/"
+    },
+    {
+      "id": "yourkaya",
+      "name": "YourKaya",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://yourkaya.com/"
+    },
+    {
+      "id": "pelvicoach",
+      "name": "PelviCoach",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa, Mannheim",
+        "en": "Warsaw, Mannheim"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-dna-miednicy",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://pelvicoach.com/"
+    },
+    {
+      "id": "ailis",
+      "name": "Ailis",
+      "group": "poland",
+      "cityId": "krakow",
+      "location": {
+        "pl": "Kraków",
+        "en": "Kraków"
+      },
+      "assumedLocation": false,
+      "sectorId": "onkologia",
+      "categoryId": "diagnostyka-narzedzia-do-wykrywania-monitorowania-i-diagnozowania",
+      "website": "https://ailiscare.com/"
+    },
+    {
+      "id": "emanui",
+      "name": "Emanui",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://emanui.com/"
+    },
+    {
+      "id": "oasis-diagnostics",
+      "name": "Oasis Diagnostics",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "diagnostyka-narzedzia-do-wykrywania-monitorowania-i-diagnozowania",
+      "website": "https://oasis-diagnostics.com/"
+    },
+    {
+      "id": "ouli",
+      "name": "Ouli",
+      "group": "poland",
+      "cityId": "katowice",
+      "location": {
+        "pl": "Katowice",
+        "en": "Katowice"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://ouli.io/"
+    },
+    {
+      "id": "diagendo",
+      "name": "Diagendo",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "endometrioza-i-choroby-pokrewne",
+      "categoryId": "diagnostyka-narzedzia-do-wykrywania-monitorowania-i-diagnozowania",
+      "website": "https://diagendo.com/"
+    },
+    {
+      "id": "finally-me",
+      "name": "Finally.me",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://finally.me/"
+    },
+    {
+      "id": "herrise",
+      "name": "HerRise",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-psychiczne-i-dobrostan",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://herrise.pl/"
+    },
+    {
+      "id": "pregnabit-by-nestmedic",
+      "name": "Pregnabit by Nestmedic",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://pregnabit.com/"
+    },
+    {
+      "id": "womanup",
+      "name": "WomanUp",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-dna-miednicy",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://womanup.pl/"
+    },
+    {
+      "id": "braster",
+      "name": "Braster",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "onkologia",
+      "categoryId": "urzadzenia-medyczne-urzadzenia-i-sprzet-diagnostyczny-terapeutyczny",
+      "website": "https://www.braster.eu/"
+    },
+    {
+      "id": "endofind",
+      "name": "EndoFind",
+      "group": "poland",
+      "cityId": "pulawy",
+      "location": {
+        "pl": "Puławy",
+        "en": "Puławy"
+      },
+      "assumedLocation": false,
+      "sectorId": "endometrioza-i-choroby-pokrewne",
+      "categoryId": "diagnostyka-narzedzia-do-wykrywania-monitorowania-i-diagnozowania",
+      "website": "https://endofind.com/"
+    },
+    {
+      "id": "sophia-health",
+      "name": "Sophia Health",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-psychiczne-i-dobrostan",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://sophiahealth.pl/en/strona-glowna-english/"
+    },
+    {
+      "id": "iron-kegel",
+      "name": "Iron Kegel",
+      "group": "poland",
+      "cityId": "wroclaw",
+      "location": {
+        "pl": "Wrocław",
+        "en": "Wrocław"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-dna-miednicy",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://ironkegelapp.pl/#women"
+    },
+    {
+      "id": "menoprzelom",
+      "name": "MenoPrzełom",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "menopauza",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": "https://menoprzelom.pl/"
+    },
+    {
+      "id": "normalnie",
+      "name": "Normalnie",
+      "group": "poland",
+      "cityId": "wtelno",
+      "location": {
+        "pl": "Wtelno",
+        "en": "Wtelno"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-menstruacyjne-i-intymne",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://www.normalnie.com/"
+    },
+    {
+      "id": "mymidwife",
+      "name": "MyMidwife",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "ciaza-porod-i-polog",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://mymidwife.pl/en"
+    },
+    {
+      "id": "arcana",
+      "name": "Arcana",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "categoryId": "modele-hybrydowe-produkty-fizyczne-polaczone-z-uslugami-cyfrowymi-lub-opieka",
+      "website": null
+    },
+    {
+      "id": "onconick",
+      "name": "Onconick",
+      "group": "poland",
+      "cityId": "wroclaw",
+      "location": {
+        "pl": "Wrocław",
+        "en": "Wrocław"
+      },
+      "assumedLocation": false,
+      "sectorId": "onkologia",
+      "categoryId": "biofarmaceutyki-leki-i-terapie-skierowane-do-kobiet",
+      "website": "https://onconick.com/"
+    },
+    {
+      "id": "chroniccare",
+      "name": "ChronicCare",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": true,
+      "sectorId": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://chronic-care.eu/"
+    },
+    {
+      "id": "longeom",
+      "name": "Longeom",
+      "group": "poland",
+      "cityId": "warszawa",
+      "location": {
+        "pl": "Warszawa",
+        "en": "Warsaw"
+      },
+      "assumedLocation": false,
+      "sectorId": "menopauza",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": null
+    },
+    {
+      "id": "fertility-flow",
+      "name": "Fertility Flow",
+      "group": "poland",
+      "cityId": "ploty",
+      "location": {
+        "pl": "Płoty",
+        "en": "Płoty"
+      },
+      "assumedLocation": false,
+      "sectorId": "plodnosc-i-planowanie-rodziny",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://fertilityflow.app/pl"
+    },
+    {
+      "id": "femicode",
+      "name": "FemiCode",
+      "group": "poland",
+      "cityId": "olsztyn",
+      "location": {
+        "pl": "Olsztyn",
+        "en": "Olsztyn"
+      },
+      "assumedLocation": false,
+      "sectorId": "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle",
+      "categoryId": "uslugi-technologiczne-cyfrowe-rozwiazania-zdrowotne-i-aplikacje",
+      "website": "https://femicode.io/"
+    }
+  ]
+}

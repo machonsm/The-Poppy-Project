@@ -1,6 +1,7 @@
 // Text and original links migrated from femtechpo.pl/pl/materiay and /en/resources.
 // Descriptions are the project's editorial copy, not independently verified report findings.
 import { sitePath } from "@/lib/site-path";
+import cms from "./cms-content.json";
 
 export type ResourceCategory = "poland" | "global";
 export type PoppyResource = {
@@ -8,7 +9,7 @@ export type PoppyResource = {
   hidden?: boolean;
   category: ResourceCategory;
   publisher: string;
-  cover: { src: string; width: number; height: number; source: string; position?: string; fit?: "contain"; background?: string };
+  cover: { src: string; width: number; height: number; source: string; position?: string; fit?: "contain"; background?: string; alt?: { pl: string; en: string } };
   href: { pl: string; en: string };
   title: { pl: string; en: string };
   description: { pl: string; en: string };
@@ -1109,7 +1110,7 @@ const resourceEntries: PoppyResource[] = [
   }
 ];
 
-export const resources: PoppyResource[] = resourceEntries.map(resource => ({
+export const resources: PoppyResource[] = ((cms.resources ?? resourceEntries) as PoppyResource[]).map(resource => ({
   ...resource,
   cover: { ...resource.cover, src: sitePath(resource.cover.src) }
 }));

@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { CONSENT_STORAGE_KEY, PRIVACY_CONTROLLER, privacyRoutes } from "@/data/privacy";
 import { languageFromPath } from "@/lib/language-routes";
 import { sitePath } from "@/lib/site-path";
+import { trackDownloadClick } from "@/lib/download-analytics";
+import { gaMeasurementId, goatCounterEnabled, isStaging } from "@/lib/analytics-config";
 import { COOKIE_SETTINGS_EVENT, CONSENT_MAX_AGE, clearAnalyticsCookies, saveCookiePreferences, useCookieConsent, type CookiePreferences } from "@/lib/cookie-consent";
 import "./cookie-consent.css";
 
@@ -18,7 +20,12 @@ export function CookieConsent() {
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
 
   useEffect(() => {
-    if (!consent.analytics) return;
+    document.addEventListener("click", trackDownloadClick);
+    return () => document.removeEventListener("click", trackDownloadClick);
+  }, []);
+
+  useEffect(() => {
+    if (!consent.analytics || !gaMeasurementId) return;
     const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
     if (!w.gtag) {
       w.dataLayer = w.dataLayer || [];
@@ -27,16 +34,18 @@ export function CookieConsent() {
       w.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
       w.gtag("consent", "update", { analytics_storage: "granted" });
       w.gtag("js", new Date());
-      w.gtag("config", "G-ECRT7MG1R3", { send_page_view: false, cookie_expires: CONSENT_MAX_AGE / 1000, cookie_update: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      w.gtag("config", gaMeasurementId, { send_page_view: false, cookie_expires: CONSENT_MAX_AGE / 1000, cookie_update: false, allow_google_signals: false, allow_ad_personalization_signals: false, ...(isStaging ? { debug_mode: true } : {}) });
       const script = document.createElement("script");
       script.async = true;
-      script.src = "https://www.googletagmanager.com/gtag/js?id=G-ECRT7MG1R3";
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`;
       document.head.appendChild(script);
-      const goat = document.createElement("script");
-      goat.async = true;
-      goat.src = "https://gc.zgo.at/count.js";
-      goat.dataset.goatcounter = "https://poppyproject.goatcounter.com/count";
-      document.body.appendChild(goat);
+      if (goatCounterEnabled) {
+        const goat = document.createElement("script");
+        goat.async = true;
+        goat.src = "https://gc.zgo.at/count.js";
+        goat.dataset.goatcounter = "https://poppyproject.goatcounter.com/count";
+        document.body.appendChild(goat);
+      }
     }
     w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title });
   }, [consent.analytics, pathname]);

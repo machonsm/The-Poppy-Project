@@ -17,6 +17,9 @@ concurrency:
 
 jobs:
   build:
+    # A copy of this repository is used for previews; it must never run this
+    # production deployment or publish a non-main branch to joinpoppy.pl.
+    if: github.repository == 'machonsm/The-Poppy-Project' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
@@ -32,6 +35,14 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
+      - run: node --test scripts/sync-femtech.test.mjs
+      - name: Refresh Polish FemTech directory from Google Sheets
+        id: femtech_sync
+        continue-on-error: true
+        run: node scripts/sync-femtech.mjs
+      - name: Report saved directory fallback
+        if: steps.femtech_sync.outcome == 'failure'
+        run: echo "::warning::Google Sheets refresh failed. Using the committed company directory."
       - run: npm run test:substack
       - name: Refresh every published Substack article
         id: substack_sync

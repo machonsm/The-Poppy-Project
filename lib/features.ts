@@ -4,6 +4,6 @@
  */
 export const siteFeatures = {
   mapDownload: true,
-  companyMap: false,
+  companyMap: true,
   homeInstagram: false
 } as const;

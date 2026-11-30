@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/lib/seo";
+import { isStaging } from "@/lib/analytics-config";
 
 export const dynamic = "force-static";
 
@@ -13,6 +14,7 @@ const pages = [
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  if (isStaging) return [];
   const lastModified = new Date();
   return pages.flatMap(page => {
     const plUrl = `${SITE_URL}${page.pl}`;

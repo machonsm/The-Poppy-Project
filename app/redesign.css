@@ -50,6 +50,7 @@ button, summary { cursor: pointer; }
 .pp-button--light { color: var(--pitch); background: var(--bone); border-color: var(--bone); }
 .pp-button--light:hover { background: var(--linen); color: var(--poppy); border-color: var(--linen); }
 .pp-text-link { display: inline-flex; align-items: center; gap: 20px; font-family: var(--font-sans); font-size: 16px; line-height: 16px; font-weight: 500; padding-block: 8px; border-bottom: 1px solid var(--pp-line); }
+.pp-staging-notice { position: fixed; bottom: 12px; left: 12px; z-index: 55; max-width: calc(100vw - 24px); padding: 8px 12px; border-radius: 6px; background: var(--poppy); color: var(--bone); font-size: 11px; line-height: 16px; box-shadow: 0 2px 10px #0002; pointer-events: none; }
 .pp-skip { position: fixed; left: 20px; top: -100px; z-index: 200; padding: 12px 20px; background: var(--pitch); color: var(--bone); }
 .pp-skip:focus { top: 12px; }
 .pp-reading-progress { position: fixed; top: 0; left: 0; width: 100%; height: 3px; background: var(--poppy); transform: scaleX(var(--page-progress, 0)); transform-origin: left; z-index: 100; pointer-events: none; }
@@ -439,8 +440,10 @@ html[data-motion="off"] .pp-contact__flower-petal { display: none; }
   .pp-footer__bottom { flex-direction: column; align-items: start; gap: 16px; }
   .pp-footer__bottom > a { align-self: flex-end; }
 }
-@media (max-width: 380px) {
+@media (max-width: 440px) {
   .pp-brand > span { display: none; }
+}
+@media (max-width: 380px) {
   .pp-header__controls { gap: 10px; }
   .pp-brand { gap: 5px; }
   .pp-hero__actions { gap: 15px; }

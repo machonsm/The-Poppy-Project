@@ -178,7 +178,7 @@ function ResourceCard({ resource, language, geography }: { resource: PoppyResour
       <a className="pp-resource__cover" href={resource.href[language]} target="_blank" rel="noopener noreferrer" aria-label={`${c.read}: ${resource.title[language]} — ${c.newTab}`} style={{ backgroundColor: resource.cover.background }}>
         <Image
           src={resource.cover.src}
-          alt={`${language === "pl" ? "Grafika raportu" : "Report artwork"}: ${resource.title[language]}`}
+          alt={resource.cover.alt?.[language] || `${language === "pl" ? "Grafika raportu" : "Report artwork"}: ${resource.title[language]}`}
           width={resource.cover.width}
           height={resource.cover.height}
           style={{ objectPosition: resource.cover.position ?? "50% 50%", objectFit: resource.cover.fit ?? "cover" }}

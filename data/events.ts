@@ -1,8 +1,10 @@
 import { sitePath } from "@/lib/site-path";
+import cms from "./cms-content.json";
 
 export type EventRegion = "poland" | "europe" | "world" | "online";
 
 export type EventItem = {
+  id?: string;
   title: string;
   date: string;
   endDate?: string;
@@ -15,6 +17,11 @@ export type EventItem = {
   image?: string;
   imageAlt?: string;
   imageFit?: "cover" | "contain";
+  titleEn?: string;
+  locationEn?: string;
+  categoryEn?: string;
+  descriptionEn?: string;
+  imageAltEn?: string;
 };
 
 const eventEntries: EventItem[] = [
@@ -497,7 +504,7 @@ const eventEntries: EventItem[] = [
   }
 ];
 
-export const events: EventItem[] = eventEntries.map(event => ({
+export const events: EventItem[] = ((cms.events ?? eventEntries) as EventItem[]).map(event => ({
   ...event,
   image: event.image ? sitePath(event.image) : undefined
 }));

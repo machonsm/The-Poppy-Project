@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const exportRoot = path.resolve(fileURLToPath(new URL("../out/", import.meta.url)));
+const testBasePath = process.env.POPPY_TEST_BASE_PATH || "";
+const missingRequests = [];
 const browserPath = process.env.PRIVACY_TEST_BROWSER || [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
@@ -19,13 +21,17 @@ assert(existsSync(path.join(exportRoot, "polityka-prywatnosci/index.html")), "Ru
 const profile = await mkdtemp(path.join(tmpdir(), "poppy-privacy-"));
 const server = http.createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    let pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    if (testBasePath) {
+      if (!pathname.startsWith(testBasePath + "/")) throw new Error("Missing site base path");
+      pathname = pathname.slice(testBasePath.length);
+    }
     const filename = path.resolve(exportRoot, `.${pathname.endsWith("/") ? pathname + "index.html" : pathname}`);
     if (!filename.startsWith(exportRoot + path.sep)) throw new Error("Invalid path");
     const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
     response.setHeader("Content-Type", types[path.extname(filename)] || "application/octet-stream");
     response.end(await readFile(filename));
-  } catch { response.writeHead(404); response.end(); }
+  } catch { missingRequests.push(request.url); response.writeHead(404); response.end(); }
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -78,15 +84,24 @@ try {
     return result.result.value;
   };
   const navigate = async pathname => {
-    await send("Page.navigate", { url: origin + pathname });
-    await until(() => evaluate(`location.pathname === ${JSON.stringify(pathname)} && document.readyState === 'complete' && !!document.querySelector('.poppy-cookie-settings')`), "Page did not load");
+    await send("Page.navigate", { url: origin + testBasePath + pathname });
+    await until(() => evaluate(`location.pathname === ${JSON.stringify(testBasePath + pathname)} && document.readyState === 'complete' && !!document.querySelector('.poppy-cookie-settings')`), "Page did not load");
     await delay(300);
   };
   const banner = () => evaluate("!!document.querySelector('.poppy-cookie')");
   const analyticsRequests = () => external.filter(url => /googletagmanager|google-analytics|goatcounter|gc\.zgo\.at/.test(url));
   const spotifyRequests = () => external.filter(url => /(?:^https?:\/\/)(?:[^/]+\.)?spotify\.com\//.test(url));
 
-  if (process.env.POPPY_TEST_SCENARIO === "events") {
+  if (process.env.POPPY_TEST_SCENARIO === "staging") {
+    const { checkStaging } = await import("./staging-checks.mjs");
+    await checkStaging({ evaluate, navigate, until, delay, missingRequests });
+  } else if (process.env.POPPY_TEST_SCENARIO === "downloads") {
+    const { checkDownloads } = await import("./download-checks.mjs");
+    await checkDownloads({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "map") {
+    const { checkCompanyMap } = await import("./map-checks.mjs");
+    await checkCompanyMap({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "events") {
     const { checkEventsScrolling } = await import("./events-scroll-checks.mjs");
     await checkEventsScrolling({ send, evaluate, navigate, until, delay });
   } else {

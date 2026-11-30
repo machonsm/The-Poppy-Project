@@ -1,3 +1,5 @@
+import cms from "./cms-content.json";
+
 export type ResourceTopic =
   | "rynek-femtech"
   | "inwestycje"
@@ -82,5 +84,5 @@ const fallback: ResourceFilterMetadata = {
 };
 
 export function getResourceFilterMetadata(id: string): ResourceFilterMetadata {
-  return metadata[id] ?? fallback;
+  return (cms.resourceMetadata as Record<string, ResourceFilterMetadata>)[id] ?? metadata[id] ?? fallback;
 }

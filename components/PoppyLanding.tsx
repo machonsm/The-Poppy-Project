@@ -107,6 +107,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   usePoppyScroll(root);
   const c = content[language];
   const mapAsset = mapAssets[language];
+  const mapTarget = siteFeatures.companyMap ? "firmy" : "mapa";
   const today = useSyncExternalStore(subscribeEventDay, currentEventDay, () => initialEventDay);
   const upcomingEvents = today ? events.filter(event => isUpcomingEvent(event, today)) : [];
   const visibleEvents = filter === "all" ? upcomingEvents : upcomingEvents.filter(event => event.region === filter);
@@ -190,7 +191,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                 <span className="pp-title-line"><span><em>{c.hero[2]}</em></span></span>
               </h1>
               <p className="pp-hero__intro">{c.intro}</p>
-              {siteFeatures.mapDownload && <FluidLink className="pp-hero__map-link" href="#mapa" onClick={event => scrollToSection(event, "mapa")}>{c.mapCta}</FluidLink>}
+              {(siteFeatures.companyMap || siteFeatures.mapDownload) && <FluidLink className="pp-hero__map-link" href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}</FluidLink>}
             </div>
             <div className="pp-flower-stage" ref={flower}>
               <div className="pp-flower-cluster" ref={cluster}>
@@ -240,8 +241,8 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
         {siteFeatures.mapDownload &&
         <section className="pp-map pp-section" id="mapa" aria-labelledby="map-heading">
           <div className="pp-container pp-map__grid">
-            <div className="pp-map__copy" data-reveal><h2 id="map-heading">{c.mapTitle}</h2><p className="pp-map__description">{c.mapBody}</p><span className="pp-map__edition">{c.mapFree}</span><a className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a><span className="pp-map__file">{c.mapFile}</span><p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p></div>
-            <a href={mapAsset.pdf} download={mapAsset.filename} className="pp-map-art" aria-label={c.mapDownload} data-reveal><Image className="pp-map-art__poster" src={mapAsset.poster} alt={c.mapName + " 2025"} width={595} height={842} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 40vw, 420px" /><span className="pp-map-art__caption"><span>{c.mapName} · 2025</span><Download size={18} aria-hidden="true" /></span></a>
+            <div className="pp-map__copy" data-reveal><h2 id="map-heading">{c.mapTitle}</h2><p className="pp-map__description">{c.mapBody}</p><span className="pp-map__edition">{c.mapFree}</span><a data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename} data-download-id="polish-femtech-map-2025" data-download-kind="map" data-document-language={language}>{c.mapDownload}</a><span className="pp-map__file">{c.mapFile}</span><p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p></div>
+            <a href={mapAsset.pdf} download={mapAsset.filename} data-download-id="polish-femtech-map-2025" data-download-kind="map" data-document-language={language} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal><Image className="pp-map-art__poster" src={mapAsset.poster} alt={c.mapName + " 2025"} width={595} height={842} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 40vw, 420px" /><span className="pp-map-art__caption"><span>{c.mapName} · 2025</span><Download size={18} aria-hidden="true" /></span></a>
           </div>
         </section>
         }

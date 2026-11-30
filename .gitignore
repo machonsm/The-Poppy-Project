@@ -8,6 +8,8 @@ out/
 build/
 dist/
 coverage/
+public/cms-media/
+data/cms-content.json.tmp
 
 *.log
 tsconfig.tsbuildinfo

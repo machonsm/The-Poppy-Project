@@ -1,0 +1,75 @@
+name: Publish Poppy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '45 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poppy-staging-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # This workflow cannot deploy from the live website repository.
+    if: github.repository == 'machonsm/poppy-staging' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    env:
+      NEXT_PUBLIC_SITE_ENV: staging
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.STAGING_GA_MEASUREMENT_ID }}
+      NEXT_PUBLIC_SITE_URL: https://machonsm.github.io/poppy-staging
+      CMS_COMPANIES_SHEET_URL: ${{ secrets.STAGING_COMPANIES_SHEET_URL }}
+      CMS_EVENTS_SHEET_URL: ${{ secrets.STAGING_EVENTS_SHEET_URL }}
+      CMS_RESOURCES_SHEET_URL: ${{ secrets.STAGING_RESOURCES_SHEET_URL }}
+      CMS_DRIVE_FOLDER_ID: ${{ secrets.STAGING_DRIVE_FOLDER_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_GOOGLE_SERVICE_ACCOUNT_JSON }}
+      CMS_INCLUDE_DRAFTS: 'true'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Configure staging Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - name: Test content imports
+        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs
+      - name: Import test companies
+        run: node scripts/sync-femtech.mjs
+      - name: Import test events, resources and covers
+        run: node scripts/sync-content.mjs
+      - name: Build preview
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish staging only
+        id: publish
+        uses: actions/deploy-pages@v4
