@@ -15,6 +15,7 @@ import { WorkMotif } from "@/components/brand/WorkMotif";
 import { usePoppyHover } from "@/components/motion/usePoppyHover";
 import { usePoppyScroll } from "@/components/motion/usePoppyScroll";
 import { siteFeatures } from "@/lib/features";
+import { isStaging } from "@/lib/analytics-config";
 import { sitePath } from "@/lib/site-path";
 import { events, type EventRegion } from "@/data/events";
 import { currentEventDay, isUpcomingEvent, subscribeEventDay } from "@/lib/event-dates";
@@ -33,7 +34,8 @@ const content = {
   pl: {
     hero: ["Polska platforma", "innowacji", "w\u00a0zdrowiu kobiet"],
     intro: "Łączymy polski ekosystem z globalnym rynkiem innowacji zdrowia kobiet — FemTech.",
-    mapCta: "Odkryj mapę FemTechu",
+    mapCta: isStaging ? "Przeczytaj nasz Raport" : "Odkryj mapę FemTechu",
+    reportIntro: "Zobacz pierwszy w Polsce raport o lokalnym ekosystemie FemTech!",
     strip: ["Obserwuj nas na Instagramie"],
     aboutTitle: <><span className="pp-heading-line"><span>Czym się</span></span><span className="pp-heading-line"><span><em>zajmujemy?</em></span></span></>,
     aboutIntro: "Budujemy ekosystem FemTech i innowacji w zdrowiu kobiet w Polsce i Europie Środkowo-Wschodniej.",
@@ -63,7 +65,8 @@ const content = {
   en: {
     hero: ["Poland’s platform", "for innovation", "in women’s health"],
     intro: "We connect Poland’s ecosystem with the global women’s health innovation market — FemTech.",
-    mapCta: "Explore the FemTech map",
+    mapCta: isStaging ? "Read our Report" : "Explore the FemTech map",
+    reportIntro: "Explore Poland’s first report on the local FemTech ecosystem!",
     strip: ["Follow us on Instagram"],
     aboutTitle: <><span className="pp-heading-line"><span>What</span></span><span className="pp-heading-line"><span><em>we do.</em></span></span></>,
     aboutIntro: "We build the FemTech and women’s health innovation ecosystem in Poland and Central and Eastern Europe.",
@@ -191,7 +194,10 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                 <span className="pp-title-line"><span><em>{c.hero[2]}</em></span></span>
               </h1>
               <p className="pp-hero__intro">{c.intro}</p>
-              {(siteFeatures.companyMap || siteFeatures.mapDownload) && <FluidLink className="pp-hero__map-link" href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}</FluidLink>}
+              {(siteFeatures.companyMap || siteFeatures.mapDownload) && <>
+                <FluidLink className="pp-hero__map-link" href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}</FluidLink>
+                {isStaging && <p className="pp-hero__report-intro">{c.reportIntro}</p>}
+              </>}
             </div>
             <div className="pp-flower-stage" ref={flower}>
               <div className="pp-flower-cluster" ref={cluster}>
