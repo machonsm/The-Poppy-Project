@@ -16,6 +16,7 @@ export type { PoppyLanguage } from "@/lib/language-routes";
 
 const navigation = {
   pl: [
+    { label: "Mapa FemTechu", href: "/#firmy" },
     { label: "Materiały", href: "/materialy/" },
     { label: "Wydarzenia", href: "/#wydarzenia" },
     { label: "Artykuły", href: "/artykuly/" },
@@ -24,6 +25,7 @@ const navigation = {
     { label: "Kontakt", href: "/#kontakt" }
   ],
   en: [
+    { label: "FemTech map", href: "/en/#firmy" },
     { label: "Resources", href: "/en/resources/" },
     { label: "Events", href: "/en/#wydarzenia" },
     { label: "Articles", href: "/en/articles/" },
