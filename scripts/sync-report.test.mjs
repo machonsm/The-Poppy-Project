@@ -70,6 +70,9 @@ test('Both language downloads preserve the original bytes and use separate immut
     };
     const result = await syncReport({ ...options, env, loadPdf: async id => files[id] });
     assert.deepEqual(JSON.parse(await readFile(options.manifest, 'utf8')), result);
+    const publicManifest = JSON.parse(await readFile(new URL('manifest.json', options.destination), 'utf8'));
+    assert.deepEqual(publicManifest, { report_id: 'polish-femtech-report-2026', downloads: result });
+    assert(!JSON.stringify(publicManifest).includes('drive.google.com'));
     for (const language of ['pl', 'en']) {
       const entry = result[language];
       assert.match(entry.path, new RegExp(`^/report-downloads/femtech-poland-2026-${language}-[a-f0-9]{16}\\.pdf$`));

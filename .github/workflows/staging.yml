@@ -26,6 +26,7 @@ jobs:
     env:
       NEXT_PUBLIC_SITE_ENV: staging
       NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.STAGING_GA_MEASUREMENT_ID || secrets.STAGING_GA_MEASUREMENT_ID }}
+      NEXT_PUBLIC_REPORT_COUNTER_URL: ${{ vars.STAGING_REPORT_COUNTER_URL }}
       NEXT_PUBLIC_SITE_URL: https://machonsm.github.io/poppy-staging
       CMS_COMPANIES_SHEET_URL: ${{ secrets.STAGING_COMPANIES_SHEET_URL }}
       CMS_EVENTS_SHEET_URL: ${{ secrets.STAGING_EVENTS_SHEET_URL }}
@@ -49,7 +50,7 @@ jobs:
         uses: actions/configure-pages@v5
       - run: npm ci
       - name: Test content imports
-        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs
+        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs scripts/report-counter.test.mjs
       - name: Import test companies
         if: env.CMS_SYNC_ENABLED == 'true'
         run: node scripts/sync-femtech.mjs
@@ -58,6 +59,8 @@ jobs:
         run: node scripts/sync-content.mjs
       - name: Import report PDFs from Google Drive
         run: node scripts/sync-report.mjs
+      - name: Check optional staging report counter
+        run: node scripts/check-report-counter.mjs
       - name: Build preview
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}

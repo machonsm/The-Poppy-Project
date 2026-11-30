@@ -61,6 +61,12 @@ The tab URLs can be saved before Google access is configured. In **Actions → V
 
 ## Local checks
 
+### Optional independent report counter
+
+The Cloudflare Worker, D1 schema, dashboard instructions and activation checklist are in [cloudflare/report-counter/README.md](cloudflare/report-counter/README.md). The prepared staging service is `https://poppy-report-counter-staging.joinpoppypl.workers.dev`.
+
+Keep `STAGING_REPORT_COUNTER_URL` unset until the Worker has its SQL table, DB binding, protected stats password and verified platform logging settings. A build-time health check rejects Hello World, missing sources/schema/password or an unapproved origin. The public PDF manifest is published regardless of counter activation, so the Worker can verify its source before switching the website links. With the setting enabled, only staging report links use the Worker; PL/EN privacy text and the Cloudflare provider entry activate together. GA4 remains separately consent-gated. Do not reuse staging counts, password or database for production.
+
 ### Featured report PDFs
 
 Add the approved Google Drive **file sharing links** as repository secrets `STAGING_REPORT_PL_DRIVE_URL` and `STAGING_REPORT_EN_DRIVE_URL` in **poppy-staging**. For private files, enable Google Drive API and share them with the existing service account as Viewer. Already-public test PDFs can be read anonymously if authenticated access is unavailable (403/404); the importer never changes sharing permissions. Login/confirmation pages are rejected. Only these two explicitly selected IDs are fetched; no report-folder listing is needed.

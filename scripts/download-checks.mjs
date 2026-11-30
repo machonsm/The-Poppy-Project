@@ -59,7 +59,11 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
       const a = document.createElement('a');
       a.id = 'test-report-download'; a.href = document.querySelector('#mapa a[download]').href + '?token=test#cover'; a.download = 'test.pdf';
       a.dataset.downloadId = 'test-report'; a.dataset.downloadKind = 'report'; a.dataset.documentLanguage = ${JSON.stringify(documentLanguage)}; a.dataset.downloadPlacement = 'test-only';
-      document.body.append(a); a.click();
+      document.body.append(a);
+      // Stop this synthetic navigation after the real document-level tracker
+      // observes it; production counter URLs deliberately reject query strings.
+      document.addEventListener('click', event => { if (event.target === a) event.preventDefault(); });
+      a.click();
     })()`);
     const reportEvents = (await recorded()).filter(event => event[1] === "report_download" && event[2].resource_id === "test-report");
     assert.equal(reportEvents.length, 1);

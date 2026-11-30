@@ -20,13 +20,22 @@ export async function checkReportDownloads({ send, evaluate, navigate, until, so
     for (const language of ['pl', 'en']) {
       if (await evaluate("location.origin !== 'null'")) await evaluate("localStorage.removeItem('poppy-language')");
       await navigate(language === 'pl' ? '/' : '/en/');
+      await evaluate("document.querySelector('.poppy-cookie button')?.click()");
+      assert(await evaluate("!window.gtag"), 'Rejected Analytics must stay disabled during native report downloads');
       const links = await evaluate("Array.from(document.querySelectorAll('#mapa a[download]')).map(a => ({href:a.href,filename:a.download,language:a.dataset.documentLanguage,kind:a.dataset.downloadKind,id:a.dataset.downloadId,placement:a.dataset.downloadPlacement}))");
       assert.equal(links.length, 2, 'Report button and cover must both download the connected PDF');
       assert(links.every(link => link.language === language && link.kind === 'report' && link.id === 'polish-femtech-report-2026'));
       assert.equal(links[0].href, links[1].href);
       const expectedName = language === 'pl' ? 'FemTech-w-Polsce-2026-PL.pdf' : 'FemTech-in-Poland-2026-EN.pdf';
       assert(links.every(link => link.filename === expectedName));
-      const hash = new URL(links[0].href).pathname.match(new RegExp(`femtech-poland-2026-${language}-([a-f0-9]{16})\\.pdf$`))?.[1];
+      const target = new URL(links[0].href);
+      let hash = target.pathname.match(new RegExp(`femtech-poland-2026-${language}-([a-f0-9]{16})\\.pdf$`))?.[1];
+      if (target.origin === 'https://poppy-report-counter-staging.joinpoppypl.workers.dev') {
+        assert.equal(target.pathname, `/download/${language}`);
+        const source = await evaluate("fetch(new URL('report-downloads/manifest.json', document.querySelector('.pp-brand').href.replace(/\\/en\\/$/, '/'))).then(response=>response.json())");
+        assert.equal(source.report_id, 'polish-femtech-report-2026');
+        hash = source.downloads[language].sha256.slice(0, 16);
+      }
       assert(hash, 'Language-specific, immutable PDF URL missing');
       for (const placement of ['featured-button', 'featured-cover']) {
         const before = new Set(downloads.keys());

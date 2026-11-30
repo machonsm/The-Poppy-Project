@@ -46,6 +46,10 @@ export async function syncReport({
   const temporary = new URL(manifest.href + '.tmp');
   await writeFile(temporary, JSON.stringify(result, null, 2) + '\n');
   await rename(temporary, manifest);
+  const publicManifest = new URL('manifest.json', destination);
+  const publicTemporary = new URL('manifest.json.tmp', destination);
+  await writeFile(publicTemporary, JSON.stringify({ report_id: 'polish-femtech-report-2026', downloads: result }, null, 2) + '\n');
+  await rename(publicTemporary, publicManifest);
   console.log(`Report import completed: PL ${result.pl.bytes} bytes, EN ${result.en.bytes} bytes. Original PDF bytes preserved.`);
   return result;
 }

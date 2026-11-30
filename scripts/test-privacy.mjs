@@ -80,6 +80,21 @@ try {
     } else if (message.method === "Fetch.requestPaused") {
       const { requestId, request } = message.params;
       if (request.url.startsWith(origin + "/")) send("Fetch.continueRequest", { requestId }).catch(() => {});
+      else if (new URL(request.url).origin === "https://poppy-report-counter-staging.joinpoppypl.workers.dev" && /^\/download\/(pl|en)$/.test(new URL(request.url).pathname)) {
+        external.push(request.url);
+        if (process.env.POPPY_TEST_REAL_REPORT_COUNTER === "1") send("Fetch.continueRequest", { requestId }).catch(() => {});
+        else void (async () => {
+          const language = new URL(request.url).pathname.split("/").pop();
+          const manifest = JSON.parse(await readFile(path.join(exportRoot, "report-downloads/manifest.json"), "utf8"));
+          const bytes = await readFile(path.join(exportRoot, manifest.downloads[language].path.slice(1)));
+          const filename = language === "pl" ? "FemTech-w-Polsce-2026-PL.pdf" : "FemTech-in-Poland-2026-EN.pdf";
+          await send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [
+            { name: "Content-Type", value: "application/pdf" },
+            { name: "Content-Disposition", value: `attachment; filename="${filename}"` },
+            { name: "Cache-Control", value: "no-store" },
+          ], body: bytes.toString("base64") });
+        })().catch(() => send("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {}));
+      }
       else {
         external.push(request.url);
         send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/javascript" }], body: "" }).catch(() => {});
@@ -154,7 +169,8 @@ try {
   await evaluate("document.querySelector('.poppy-cookie-settings').click()");
   await until(banner, "Settings did not reopen");
   await evaluate("Array.from(document.querySelectorAll('.poppy-cookie button')).find(b => b.textContent.includes('Akceptuj')).click()");
-  await until(async () => analyticsRequests().length === 2, "Analytics scripts were not activated after acceptance");
+  const expectedAnalyticsScripts = await evaluate("!!document.querySelector('.pp-staging-notice')") ? 1 : 2;
+  await until(async () => analyticsRequests().length === expectedAnalyticsScripts, "Analytics scripts were not activated after acceptance");
   assert(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length > 0"), "Spotify is missing after acceptance");
   const commands = await evaluate("window.dataLayer.map(command => Array.from(command))");
   assert(commands.some(command => command[0] === "consent" && command[2]?.ad_storage === "denied"));
@@ -204,7 +220,7 @@ try {
 
   await navigate("/en/privacy-policy/");
   assert(await evaluate("document.querySelector('h1').textContent.includes('Privacy and cookie policy')"));
-  assert(await evaluate("!!document.querySelector('footer a[href=\"/en/privacy-policy/\"]')"));
+  assert(await evaluate(`!!document.querySelector(${JSON.stringify(`footer a[href="${testBasePath}/en/privacy-policy/"]`)})`));
   await evaluate("document.querySelector('.poppy-cookie-settings').click()");
   await until(() => evaluate("Array.from(document.querySelectorAll('.poppy-cookie button')).some(b => b.textContent.includes('Reject'))"), "English cookie settings missing");
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -225,7 +241,7 @@ try {
 
   await navigate("/");
   assert(await evaluate("!!document.querySelector('#zglos-firme a[href*=\"polityka-prywatnosci\"]') && !document.querySelector('#zglos-firme input[name=\"consent\"]')"));
-  assert(await evaluate("!!document.querySelector('input[name=\"privacy_notice_version\"][value=\"2026-11-30.1\"]')"));
+  assert(await evaluate("document.querySelector('input[name=\"privacy_notice_version\"]')?.value === JSON.parse(localStorage.getItem('poppy-cookie-consent-v3')).version"), "Form notice and current consent policy version differ");
   assert.equal(await evaluate("document.querySelectorAll('[data-supascribe-embed-id], script[src*=\"js.supascribe.com\"]').length"), 0, "Newsletter embed loaded despite remembered refusal");
   console.log("PASS: company notice/version and newsletter privacy gate");
   }
