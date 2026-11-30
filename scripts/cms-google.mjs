@@ -75,14 +75,33 @@ export async function downloadDriveImage(fileId, { maxBytes }) {
 // Only the two explicitly configured report IDs are fetched. No folder listing
 // or browser-side credentials are needed for visitors to download the PDFs.
 export async function downloadDrivePdf(fileId, { maxBytes }) {
+  if (!(await getAuth())) return downloadPublicDrivePdf(fileId, { maxBytes });
   const base = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`;
-  const metadata = await (await googleRequest(`${base}?fields=mimeType,size,trashed,md5Checksum,capabilities.canDownload&supportsAllDrives=true`)).json();
+  let response;
+  try { response = await googleRequest(`${base}?fields=mimeType,size,trashed,md5Checksum,capabilities.canDownload&supportsAllDrives=true`); }
+  catch (error) {
+    if (!/HTTP (403|404)\b/.test(error.message)) throw error;
+    // This only succeeds for an already-public, explicitly selected file. It
+    // never changes sharing permissions or sends credentials to a public URL.
+    console.log('Authenticated Drive report access unavailable; trying its public download link.');
+    return downloadPublicDrivePdf(fileId, { maxBytes });
+  }
+  const metadata = await response.json();
   if (metadata.trashed || metadata.mimeType !== 'application/pdf') throw new Error('Report must be an uploaded PDF file on Google Drive');
   if (metadata.capabilities?.canDownload === false) throw new Error('Google Drive does not allow this report to be downloaded');
   const size = Number(metadata.size);
   if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) throw new Error('Report exceeds the PDF size limit or is empty');
   const bytes = await readLimited(await googleRequest(`${base}?alt=media&supportsAllDrives=true`), maxBytes);
   if (bytes.length !== size || (metadata.md5Checksum && createHash('md5').update(bytes).digest('hex') !== metadata.md5Checksum)) throw new Error('Report changed during download; try the build again');
+  return bytes;
+}
+
+export async function downloadPublicDrivePdf(fileId, { maxBytes, request = fetch }) {
+  const url = `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`;
+  const response = await request(url, { signal: AbortSignal.timeout(60000) });
+  if (!response.ok) throw new Error(`Public PDF download returned HTTP ${response.status}; check Drive API access or the file's sharing settings`);
+  const bytes = await readLimited(response, maxBytes);
+  if (bytes.subarray(0, 5).toString('ascii') !== '%PDF-') throw new Error('Drive returned a login/confirmation page instead of a PDF; enable Google Drive API and grant the service account Viewer access');
   return bytes;
 }
 

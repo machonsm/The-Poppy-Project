@@ -5,12 +5,26 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { syncReport } from './sync-report.mjs';
+import { downloadPublicDrivePdf } from './cms-google.mjs';
 
 const env = {
   NEXT_PUBLIC_SITE_ENV: 'staging',
   REPORT_PL_DRIVE_URL: 'https://drive.google.com/file/d/report_polish_123/view?usp=sharing',
   REPORT_EN_DRIVE_URL: 'https://drive.google.com/file/d/report_english_123/view?usp=sharing',
 };
+
+test('Public mock PDF downloads preserve bytes and reject login pages, access errors and oversized responses', async () => {
+  const bytes = Buffer.from('%PDF-1.7\nPublic mock\n%%EOF');
+  const result = await downloadPublicDrivePdf('public_mock_123', { maxBytes: 100, request: async url => {
+    assert.equal(new URL(url).hostname, 'drive.google.com');
+    assert.equal(new URL(url).searchParams.get('id'), 'public_mock_123');
+    return new Response(bytes);
+  } });
+  assert.deepEqual(result, bytes);
+  await assert.rejects(downloadPublicDrivePdf('public_mock_123', { maxBytes: 100, request: async () => new Response('<html>Sign in</html>') }), /instead of a PDF/);
+  await assert.rejects(downloadPublicDrivePdf('public_mock_123', { maxBytes: 100, request: async () => new Response('', { status: 403 }) }), /HTTP 403/);
+  await assert.rejects(downloadPublicDrivePdf('public_mock_123', { maxBytes: 4, request: async () => new Response(bytes) }), /size limit/);
+});
 
 async function workspace(run) {
   const folder = await mkdtemp(path.join(tmpdir(), 'poppy-report-test-'));
