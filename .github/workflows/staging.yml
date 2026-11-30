@@ -32,6 +32,8 @@ jobs:
       CMS_RESOURCES_SHEET_URL: ${{ secrets.STAGING_RESOURCES_SHEET_URL }}
       CMS_DRIVE_FOLDER_ID: ${{ secrets.STAGING_DRIVE_FOLDER_ID }}
       GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_GOOGLE_SERVICE_ACCOUNT_JSON }}
+      REPORT_PL_DRIVE_URL: ${{ secrets.STAGING_REPORT_PL_DRIVE_URL }}
+      REPORT_EN_DRIVE_URL: ${{ secrets.STAGING_REPORT_EN_DRIVE_URL }}
       CMS_INCLUDE_DRAFTS: 'true'
       # Save source links before credentials are ready without breaking the
       # preview's scheduled builds. Enable explicitly after sharing/access setup.
@@ -47,13 +49,15 @@ jobs:
         uses: actions/configure-pages@v5
       - run: npm ci
       - name: Test content imports
-        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs
+        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs
       - name: Import test companies
         if: env.CMS_SYNC_ENABLED == 'true'
         run: node scripts/sync-femtech.mjs
       - name: Import test events, resources and covers
         if: env.CMS_SYNC_ENABLED == 'true'
         run: node scripts/sync-content.mjs
+      - name: Import report PDFs from Google Drive
+        run: node scripts/sync-report.mjs
       - name: Build preview
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}

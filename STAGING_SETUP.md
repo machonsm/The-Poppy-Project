@@ -61,6 +61,16 @@ The tab URLs can be saved before Google access is configured. In **Actions → V
 
 ## Local checks
 
+### Featured report PDFs
+
+Add the approved Google Drive **file sharing links** as repository secrets `STAGING_REPORT_PL_DRIVE_URL` and `STAGING_REPORT_EN_DRIVE_URL` in **poppy-staging**. Share private files with the existing service account as Viewer; publicly shared test PDFs also work. Enable Google Drive API in the service account's project. The importer reads only these two explicitly selected IDs; no report-folder listing is needed.
+
+The staging build downloads both PDFs before enabling their links. It validates PDF format, size (maximum 50 MiB each), Drive size/checksum, and separate PL/EN file IDs. The original bytes are copied into `public/report-downloads/` with content hashes in the filenames; the generated `data/report-downloads.json` holds local public paths, sizes and SHA-256 hashes. No Drive credentials or private source links are shipped to visitors. A failed import stops deployment and preserves the previous website. Both source links must be present; without either link configured, the report remains pending.
+
+Downloads then use native same-origin links, independent of cookie consent. The `report_download` event still requires Analytics consent and records the PDF language and button/cover placement. Staging sends Analytics only to `G-45Z9GGF5GD`. Run `node --test scripts/sync-report.test.mjs` for import validation and `POPPY_TEST_SCENARIO=staging-analytics` with the browser harness for consent/event checks. Actual PDF retrieval and Google endpoint receipt must be checked separately; an accepted network request is not proof of receipt in the GA account UI.
+
+For local use, set `REPORT_PL_DRIVE_URL`, `REPORT_EN_DRIVE_URL`, `NEXT_PUBLIC_SITE_ENV=staging` and the existing Google credential configuration, then run `node scripts/sync-report.mjs` before building. Do not commit imported PDF files, a generated manifest with unpublished files, or credentials. Production PDF importing is intentionally not enabled by this workflow.
+
 ```powershell
 npm.cmd ci
 node --test --test-isolation=none scripts/sync-content.test.mjs scripts/sync-femtech.test.mjs

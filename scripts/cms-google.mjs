@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { GoogleAuth } from 'google-auth-library';
 import { writeCsv } from './cms-csv.mjs';
 
@@ -69,6 +70,20 @@ export async function downloadDriveImage(fileId, { maxBytes }) {
   if (!['image/jpeg', 'image/png', 'image/webp', 'image/avif'].includes(metadata.mimeType)) throw new Error('Drive cover must be a JPG, PNG, WebP or AVIF image');
   if (!Number.isFinite(Number(metadata.size)) || Number(metadata.size) > maxBytes) throw new Error('Drive cover exceeds the size limit');
   return readLimited(await googleRequest(`${base}?alt=media&supportsAllDrives=true`), maxBytes);
+}
+
+// Only the two explicitly configured report IDs are fetched. No folder listing
+// or browser-side credentials are needed for visitors to download the PDFs.
+export async function downloadDrivePdf(fileId, { maxBytes }) {
+  const base = `https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`;
+  const metadata = await (await googleRequest(`${base}?fields=mimeType,size,trashed,md5Checksum,capabilities.canDownload&supportsAllDrives=true`)).json();
+  if (metadata.trashed || metadata.mimeType !== 'application/pdf') throw new Error('Report must be an uploaded PDF file on Google Drive');
+  if (metadata.capabilities?.canDownload === false) throw new Error('Google Drive does not allow this report to be downloaded');
+  const size = Number(metadata.size);
+  if (!Number.isSafeInteger(size) || size < 1 || size > maxBytes) throw new Error('Report exceeds the PDF size limit or is empty');
+  const bytes = await readLimited(await googleRequest(`${base}?alt=media&supportsAllDrives=true`), maxBytes);
+  if (bytes.length !== size || (metadata.md5Checksum && createHash('md5').update(bytes).digest('hex') !== metadata.md5Checksum)) throw new Error('Report changed during download; try the build again');
+  return bytes;
 }
 
 export async function readLimited(response, maxBytes) {

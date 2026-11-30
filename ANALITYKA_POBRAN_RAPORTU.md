@@ -20,11 +20,11 @@ Kliknięcie przycisku i kliknięcie okładki używają jednego mechanizmu; każd
 
 ## Przy publikacji raportu
 
-Na stagingu przygotowano sekcję **FemTech w Polsce 2026** z oryginalną okładką. Pliki PL i EN podłącza się osobno w `data/report-assets.ts`; do czasu ich dodania przycisk jest nieaktywny, okładka nie ma linku pobrania i żadne pobranie raportu nie jest rejestrowane. Nie podłączono zastępczego PDF-u ani starej mapy.
+Na stagingu przygotowano sekcję **FemTech w Polsce 2026** z oryginalną okładką. Linki do PDF-ów PL i EN ustawia się w sekretach repozytorium `poppy-staging`: `STAGING_REPORT_PL_DRIVE_URL` i `STAGING_REPORT_EN_DRIVE_URL`. Build pobiera oba pliki z Drive i generuje `data/report-downloads.json`; `data/report-assets.ts` podłącza odpowiadające im lokalne adresy. Do czasu udanego importu przycisk jest nieaktywny, okładka nie ma linku pobrania i żadne pobranie raportu nie jest rejestrowane.
 
 Gotowe oznaczenia przycisku i przyszłego linku okładki: `data-download-id="polish-femtech-report-2026"`, `data-download-kind="report"`, `data-document-language="pl"` / `"en"` oraz `featured-button` / `featured-cover`. Zdarzenie `report_download` będzie zliczało kliknięcia po podłączeniu prawdziwych plików i wyrażeniu zgody na analitykę. Staging używa wyłącznie testowej usługi `G-45Z9GGF5GD`; produkcyjna sekcja mapy i jej pomiar pozostają bez zmian.
 
-Po otrzymaniu linków do Google Drive trzeba sprawdzić dostęp do obu PDF-ów oraz ustalić, czy publikujemy publiczne linki, czy pobieramy zatwierdzone pliki podczas budowania strony. Klucza konta usługi nie umieszcza się w stronie ani w linku pobrania.
+Zatwierdzone PDF-y są kopiowane podczas budowania strony, więc kliknięcie pobiera lokalny plik bez przekierowania do Drive. Obie wersje mają osobne adresy i nazwy pobierania. Klucza konta usługi nie umieszcza się w stronie ani w linku pobrania. Na stagingu można używać plików mock do testów; przed premierą należy zastąpić je zatwierdzonymi wersjami i ponownie sprawdzić pobieranie oraz Analytics.
 
 1. Dodać osobne PDF-y PL i EN oraz właściwą okładkę do strony. Nadać im różne, stabilne adresy plików.
 2. Zastąpić treść i pliki sekcji mapy 2025. Na obu linkach do pobrania (przycisk i okładka) ustawić wspólny `data-download-id`, np. `polish-femtech-report-2027` — przykład identyfikatora, nie deklaracja roku publikacji.
