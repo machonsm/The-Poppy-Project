@@ -57,6 +57,8 @@ For Analytics, use **Settings → Secrets and variables → Actions → Variable
 
 Then open **Actions → Publish Poppy staging → Run workflow**. The build validates content, downloads original cover images, exports the site and publishes the preview. A missing configuration initially uses saved content; a configured but invalid source fails the build before deployment. Daily refreshes run at 06:45 UTC, subject to GitHub scheduling delays.
 
+The tab URLs can be saved before Google access is configured. In **Actions → Variables**, `STAGING_CMS_ENABLED` stays unset/`false` while setup is pending, so scheduled builds continue to use the saved content. After the service account has Viewer access and its credentials have been added, set `STAGING_CMS_ENABLED` to `true` to activate imports, then run the staging workflow. Add the covers folder ID before using Drive image links. Enabling imports with missing permissions makes the build fail rather than publishing partial content.
+
 ## Local checks
 
 ```powershell

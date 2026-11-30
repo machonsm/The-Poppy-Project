@@ -33,6 +33,9 @@ jobs:
       CMS_DRIVE_FOLDER_ID: ${{ secrets.STAGING_DRIVE_FOLDER_ID }}
       GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_GOOGLE_SERVICE_ACCOUNT_JSON }}
       CMS_INCLUDE_DRAFTS: 'true'
+      # Save source links before credentials are ready without breaking the
+      # preview's scheduled builds. Enable explicitly after sharing/access setup.
+      CMS_SYNC_ENABLED: ${{ vars.STAGING_CMS_ENABLED || 'false' }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -46,8 +49,10 @@ jobs:
       - name: Test content imports
         run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs
       - name: Import test companies
+        if: env.CMS_SYNC_ENABLED == 'true'
         run: node scripts/sync-femtech.mjs
       - name: Import test events, resources and covers
+        if: env.CMS_SYNC_ENABLED == 'true'
         run: node scripts/sync-content.mjs
       - name: Build preview
         env:
