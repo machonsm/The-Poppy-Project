@@ -9,6 +9,8 @@ export async function checkStagingAnalytics(context) {
   assert.equal(configuration.length,1,'Analytics configured more than once');
   assert.equal(configuration[0][1],expected,'Download tracking is using the wrong GA property');
   assert.equal(configuration[0][2].debug_mode,true,'Staging DebugView mode missing');
+  const events = await context.evaluate("Array.from(window.dataLayer || []).map(args=>Array.from(args)).filter(args=>args[0]==='event' && /^(page_view|map_download|report_download)$/.test(args[1]))");
+  assert(events.length > 0 && events.every(args => args[2]?.debug_mode === true), 'Staging events must explicitly carry debug_mode; config alone may not propagate it');
   assert(await context.evaluate("!document.querySelector('script[data-goatcounter]')"),'Production GoatCounter loaded on staging');
   assert(await context.evaluate("document.querySelector('.pp-staging-notice')?.textContent.includes('Test Analytics configured')"),'Configured test notice missing');
   console.log(`PASS: consent-gated staging uses ${expected}, debug mode enabled, no production counters`);

@@ -49,6 +49,8 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
     assert.equal(publicationEvents.length, 2, "Each download action must queue one event");
     assert(publicationEvents.every(event => event[1] === `${publication.kind}_download` && event[2].document_language === language && event[2].resource_id === publication.id));
     assert.deepEqual(publicationEvents.map(event => event[2].download_placement), ["featured-button", "featured-cover"]);
+    const debugExpected = await evaluate("Array.from(window.dataLayer || []).map(args=>Array.from(args)).find(args=>args[0]==='config')?.[2]?.debug_mode === true");
+    assert(publicationEvents.every(event => debugExpected ? event[2].debug_mode === true : !Object.hasOwn(event[2], 'debug_mode')), 'Download debug flag must be explicit on staging and absent on production');
 
     // An unpublished, test-only link verifies the future report contract and
     // confirms that file language is independent from the interface language.

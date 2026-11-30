@@ -1,4 +1,5 @@
 import { hasAnalyticsConsent } from "@/lib/cookie-consent";
+import { isStaging } from "@/lib/analytics-config";
 
 // Deliberately separate our report event from GA's automatic file_download event.
 // The document's language is explicit; it is not inferred from the page/browser.
@@ -17,6 +18,7 @@ export function trackDownloadClick(event: MouseEvent) {
   url.search = "";
   url.hash = "";
   w.gtag("event", downloadKind === "report" ? "report_download" : "map_download", {
+    ...(isStaging ? { debug_mode: true } : {}),
     resource_id: downloadId,
     document_language: documentLanguage,
     download_placement: link.dataset.downloadPlacement || "unspecified",

@@ -47,7 +47,7 @@ export function CookieConsent() {
         document.body.appendChild(goat);
       }
     }
-    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title });
+    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title, ...(isStaging ? { debug_mode: true } : {}) });
   }, [consent.analytics, pathname]);
 
   useEffect(() => {
