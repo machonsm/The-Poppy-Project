@@ -12,8 +12,8 @@ import "./femtech-explorer.css";
 
 const copy = {
   pl: {
-    title: "Polski FemTech.", titleAccent: "Odkryj, kto go tworzy.",
-    intro: "Znajdź firmę na mapie lub liście i przejdź bezpośrednio na jej stronę.",
+    title: isStaging ? "Polski FemTech Interaktywna Mapa" : "Polski FemTech.", titleAccent: "Odkryj, kto go tworzy.",
+    intro: isStaging ? "Odkryj polskie firmy FemTech na naszej mapie" : "Znajdź firmę na mapie lub liście i przejdź bezpośrednio na jej stronę.",
     companies: "Firmy w bazie", cities: "Miasta w Polsce", search: "Szukaj firmy", searchLabel: "Szukaj w bazie firm", sector: "Obszar zdrowia", allSectors: "Wszystkie obszary", location: "Lokalizacja", allPlaces: "Wszystkie miejsca", unknown: "Brak lokalizacji", clear: "Wyczyść filtry",
     mapLabel: "Mapa polskiego FemTechu", cityButton: "Pokaż firmy w mieście", results: "Lista firm", resultsRegion: "Wyniki wyszukiwania firm", allCompanies: "Cała baza", noResults: "Brak wyników.", noResultsBody: "Zmień obszar, lokalizację lub wyszukiwaną nazwę.",
     website: "Odwiedź stronę", newTab: "otwiera się w nowej karcie", noWebsite: "Brak adresu strony WWW", noLocation: "Brak lokalizacji",
@@ -21,8 +21,8 @@ const copy = {
     source: "Dane z bazy Poppy Project. Szczegóły sprawdzaj bezpośrednio na stronach firm.", missing: "Twojej firmy jeszcze tu nie ma?", add: "Daj nam znać", mapCredit: "Dane mapy"
   },
   en: {
-    title: "Polish FemTech.", titleAccent: "Meet the companies behind it.",
-    intro: "Find a company on the map or in the list and go directly to its website.",
+    title: isStaging ? "Polish FemTech Interactive Map" : "Polish FemTech.", titleAccent: "Meet the companies behind it.",
+    intro: isStaging ? "Discover Polish FemTech companies on our map" : "Find a company on the map or in the list and go directly to its website.",
     companies: "Companies in the database", cities: "Cities in Poland", search: "Search companies", searchLabel: "Search the company directory", sector: "Health area", allSectors: "All health areas", location: "Location", allPlaces: "All locations", unknown: "Location not supplied", clear: "Clear filters",
     mapLabel: "Polish FemTech company map", cityButton: "Show companies in", results: "Company list", resultsRegion: "Company search results", allCompanies: "The whole directory", noResults: "No results.", noResultsBody: "Try a different health area, location, or search term.",
     website: "Visit website", newTab: "opens in a new tab", noWebsite: "Website not supplied", noLocation: "Location not supplied",
@@ -98,7 +98,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
   return <section className={`pfe pp-section${isStaging ? " pfe--sector-colors" : ""}`} id="firmy" aria-labelledby="pfe-title" style={isStaging ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
     <div className="pp-container">
       <div className="pfe-heading">
-        <div><h2 id="pfe-title">{c.title}<br /><em>{c.titleAccent}</em></h2><p className="pfe-heading__intro">{c.intro}</p></div>
+        <div><h2 id="pfe-title">{c.title}{!isStaging && <><br /><em>{c.titleAccent}</em></>}</h2><p className="pfe-heading__intro">{c.intro}</p></div>
         <dl className="pfe-stats"><div><dd>{femtechCompanies.length}</dd><dt>{c.companies}</dt></div><div><dd>{cityTotal}</dd><dt>{c.cities}</dt></div></dl>
       </div>
       <div className="pfe-explorer">
