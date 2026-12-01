@@ -6,6 +6,7 @@ import { femtechCompanies, femtechSectors, femtechCategories, type FemtechCityId
 import { polandCities, polandMapViewBox, polandOutlinePath, polandMapAttribution } from "@/data/poland-map";
 import type { PoppyLanguage } from "@/components/PoppyChrome";
 import { FluidLink } from "@/components/ui/FluidButton";
+import { isStaging } from "@/lib/analytics-config";
 import "./femtech-explorer.css";
 
 const copy = {
@@ -118,8 +119,11 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
                 const count = cityCounts.get(city.id) ?? 0;
                 // Increase circle area with each additional company, retaining a readable minimum.
                 const diameter = count ? Math.sqrt(24 ** 2 + (count - 1) * 72) : 18;
-                // Distinct, stable shades keep small clusters distinguishable even beside Warsaw.
-                const intensity = count <= 1 ? 70 : count === 2 ? 76 : count <= 5 ? 84 : count <= 10 ? 92 : 100;
+                // Fixed linear scale: 1 company = 10% red, 22 or more = 100%.
+                // Mix only the fill so company counts and city labels remain readable.
+                const intensity = isStaging
+                  ? 10 + (Math.min(22, Math.max(1, count)) - 1) / 21 * 90
+                  : count <= 1 ? 70 : count === 2 ? 76 : count <= 5 ? 84 : count <= 10 ? 92 : 100;
                 return <button key={city.id} type="button" className={`pfe-pin${place === city.id ? " is-active" : ""}`} data-city={city.id} style={{ left: `${city.x / 6}%`, top: `${city.y / 6}%`, "--pin-size": `${diameter}px`, "--pin-heat": `${intensity}%`, "--pin-ink": intensity > 58 ? "var(--bone)" : "var(--poppy)" } as CSSProperties} disabled={!count} aria-pressed={place === city.id} aria-controls="pfe-results" aria-label={`${c.cityButton} ${city.name[language]}: ${companyCount(count, language)}`} onClick={() => choosePlace(city.id, true)}><span className="pfe-pin__count">{count}</span><span className="pfe-pin__label">{city.name[language]}</span></button>;
               })}
             </div>
