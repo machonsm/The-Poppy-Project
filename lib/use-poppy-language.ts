@@ -31,7 +31,7 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
     }
   }, [language]);
 
-  const setLanguage = useCallback((nextLanguage: PoppyLanguage) => {
+  const setLanguage = useCallback((nextLanguage: PoppyLanguage, hash = window.location.hash) => {
     document.documentElement.lang = nextLanguage;
     try {
       window.localStorage.setItem(languageStorageKey, nextLanguage);
@@ -39,7 +39,7 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
       // The selection still applies to the current document without persistence.
     }
     const targetPath = localizedRoute(window.location.pathname, nextLanguage);
-    const target = `${targetPath}${window.location.search}${window.location.hash}`;
+    const target = `${targetPath}${window.location.search}${hash}`;
     router.push(target);
   }, [router]);
 

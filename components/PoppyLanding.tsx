@@ -17,6 +17,7 @@ import { usePoppyScroll } from "@/components/motion/usePoppyScroll";
 import { siteFeatures } from "@/lib/features";
 import { isStaging } from "@/lib/analytics-config";
 import { sitePath } from "@/lib/site-path";
+import { languageHome } from "@/lib/language-routes";
 import { events, type EventRegion } from "@/data/events";
 import { currentEventDay, isUpcomingEvent, subscribeEventDay } from "@/lib/event-dates";
 import { usePoppyLanguage } from "@/lib/use-poppy-language";
@@ -101,6 +102,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   initialEventDay?: string;
 }) {
   const [language, setLanguage] = usePoppyLanguage(initialLanguage);
+  const otherReportLanguage = language === "pl" ? "en" : "pl";
   const [filter, setFilter] = useState<EventFilter>("all");
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
   const root = useRef<HTMLDivElement>(null);
@@ -268,7 +270,24 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
               {mapAsset.pdf ? <a {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a> :
                 <button {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" type="button" disabled aria-describedby="report-file-status">{c.mapDownload}</button>}
               {(!isStaging || !mapAsset.pdf) && <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>}
-              <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
+              {isStaging ? (
+                <p className="pp-map__join" lang={otherReportLanguage}>
+                  {language === "pl" ? "The report is also available" : "Raport dostępny również"}{" "}
+                  <a
+                    href={`${languageHome(otherReportLanguage)}#mapa`}
+                    hrefLang={otherReportLanguage}
+                    onClick={event => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      setLanguage(otherReportLanguage, "#mapa");
+                    }}
+                  >
+                    {language === "pl" ? "in English" : "po polsku"}
+                  </a>
+                </p>
+              ) : (
+                <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
+              )}
             </div>
             {mapAsset.pdf ? <a {...downloadAttributes} href={mapAsset.pdf} download={mapAsset.filename} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
               <div className="pp-map-art" data-reveal>{publicationCover}</div>}
