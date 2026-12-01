@@ -35,8 +35,8 @@ const content = {
   pl: {
     hero: ["Polska platforma", "innowacji", "w\u00a0zdrowiu kobiet"],
     intro: "Łączymy polski ekosystem z globalnym rynkiem innowacji zdrowia kobiet — FemTech.",
-    mapCta: isStaging ? "Przeczytaj nasz raport" : "Odkryj mapę FemTechu",
-    reportIntro: <><strong>Pierwszy Raport</strong> poświęcony<br />analizie polskiego FemTechu!</>,
+    mapCta: isStaging ? "Przeczytaj raport FemTech w Polsce 2026" : "Odkryj mapę FemTechu",
+    reportIntro: "Pierwsza analiza polskiego rynku zdrowia kobiet w Polsce",
     strip: ["Obserwuj nas na Instagramie"],
     aboutTitle: <><span className="pp-heading-line"><span>Czym się</span></span><span className="pp-heading-line"><span><em>zajmujemy?</em></span></span></>,
     aboutIntro: "Budujemy ekosystem FemTech i innowacji w zdrowiu kobiet w Polsce i Europie Środkowo-Wschodniej.",
@@ -66,8 +66,8 @@ const content = {
   en: {
     hero: ["Poland’s platform", "for innovation", "in women’s health"],
     intro: "We connect Poland’s ecosystem with the global women’s health innovation market — FemTech.",
-    mapCta: isStaging ? "Read our report" : "Explore the FemTech map",
-    reportIntro: <><strong>The first report</strong> to analyse<br />Poland’s FemTech ecosystem!</>,
+    mapCta: isStaging ? "Read the FemTech in Poland 2026 report" : "Explore the FemTech map",
+    reportIntro: "The first analysis of Poland’s women’s health market",
     strip: ["Follow us on Instagram"],
     aboutTitle: <><span className="pp-heading-line"><span>What</span></span><span className="pp-heading-line"><span><em>we do.</em></span></span></>,
     aboutIntro: "We build the FemTech and women’s health innovation ecosystem in Poland and Central and Eastern Europe.",
@@ -206,7 +206,10 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
               </h1>
               <p className="pp-hero__intro">{c.intro}</p>
               {(siteFeatures.companyMap || siteFeatures.mapDownload) && <>
-                <FluidLink className={`pp-hero__map-link${isStaging ? " pp-hero__map-link--report" : ""}`} href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}{isStaging && <ArrowDown size={24} aria-hidden="true" />}</FluidLink>
+                <FluidLink className={`pp-hero__map-link${isStaging ? " pp-hero__map-link--report" : ""}`} href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>
+                  <span>{c.mapCta}</span>
+                  {isStaging && <ArrowDown size={24} aria-hidden="true" />}
+                </FluidLink>
                 {isStaging && <p className="pp-hero__report-intro">{c.reportIntro}</p>}
               </>}
             </div>
