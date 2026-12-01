@@ -7,6 +7,7 @@ import { polandCities, polandMapViewBox, polandOutlinePath, polandMapAttribution
 import type { PoppyLanguage } from "@/components/PoppyChrome";
 import { FluidLink } from "@/components/ui/FluidButton";
 import { isStaging } from "@/lib/analytics-config";
+import { femtechSectorColor, femtechMarkerInk } from "@/data/femtech-sector-colors";
 import "./femtech-explorer.css";
 
 const copy = {
@@ -44,6 +45,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
   const [sector, setSector] = useState<FemtechSectorId | "all">("all");
   const [category, setCategory] = useState("all");
   const [place, setPlace] = useState<PlaceFilter>("all");
+  const mapColor = isStaging && sector !== "all" ? femtechSectorColor(sector) : "#8b1a1a";
   const results = useRef<HTMLDivElement>(null);
   const searchInput = useRef<HTMLInputElement>(null);
   const sectorLabel = (id: FemtechSectorId) => femtechSectors.find(item => item.id === id)!.label[language];
@@ -79,7 +81,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
 
   const companyRow = (company: FemtechCompany) => {
     const details = <span className="pfe-company__copy">
-      <span className="pfe-company__sector">{sectorLabel(company.sectorId)}</span>
+      <span className="pfe-company__sector" style={isStaging ? { "--sector-color": femtechSectorColor(company.sectorId) } as CSSProperties : undefined}>{sectorLabel(company.sectorId)}</span>
       <span className="pfe-company__name">{company.name}</span>
       <span className="pfe-company__place">{company.location?.[language] ?? c.noLocation}</span>
       {company.assumedLocation && <span className="pfe-company__missing">{language === "pl" ? "Lokalizacja domyślna" : "Default location"}</span>}
@@ -93,7 +95,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
     }</li>;
   };
 
-  return <section className="pfe pp-section" id="firmy" aria-labelledby="pfe-title">
+  return <section className={`pfe pp-section${isStaging ? " pfe--sector-colors" : ""}`} id="firmy" aria-labelledby="pfe-title" style={isStaging ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
     <div className="pp-container">
       <div className="pfe-heading">
         <div><h2 id="pfe-title">{c.title}<br /><em>{c.titleAccent}</em></h2><p className="pfe-heading__intro">{c.intro}</p></div>
@@ -102,7 +104,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
       <div className="pfe-explorer">
         <div className="pfe-controls">
           <label className="pfe-search"><Search size={19} aria-hidden="true" /><span className="sr-only">{c.searchLabel}</span><input ref={searchInput} type="search" value={query} placeholder={c.search} onChange={event => setQuery(event.target.value)} /></label>
-          <label className="pfe-select"><span>{c.sector}</span><select value={sector} onChange={event => setSector(event.target.value as FemtechSectorId | "all")}><option value="all">{c.allSectors}</option>{femtechSectors.map(item => <option key={item.id} value={item.id}>{item.label[language]}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
+          <label className="pfe-select"><span className="pfe-select__sector-label">{c.sector}{isStaging && sector !== "all" && <i className="pfe-sector-swatch" aria-hidden="true" style={{ backgroundColor: mapColor }} />}</span><select value={sector} onChange={event => setSector(event.target.value as FemtechSectorId | "all")}><option value="all">{c.allSectors}</option>{femtechSectors.map(item => <option key={item.id} value={item.id}>{item.label[language]}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
           <label className="pfe-select"><span>{c.location}</span><select value={place} onChange={event => choosePlace(event.target.value as PlaceFilter)}><option value="all">{c.allPlaces}</option>{polandCities.map(city => <option value={city.id} key={city.id}>{city.name[language]} ({cityCounts.get(city.id) ?? 0})</option>)}{unknownCount > 0 && <option value="unknown">{c.unknown} ({unknownCount})</option>}</select><ChevronDown size={15} aria-hidden="true" /></label>
           <label className="pfe-select"><span>{language === "pl" ? "Kategoria" : "Category"}</span><select value={category} onChange={event => setCategory(event.target.value)}><option value="all">{language === "pl" ? "Wszystkie kategorie" : "All categories"}</option>{femtechCategories.map(item => <option key={item.id} value={item.id}>{item.label[language]}</option>)}</select><ChevronDown size={15} aria-hidden="true" /></label>
         </div>
@@ -124,7 +126,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
                 const intensity = isStaging
                   ? 10 + (Math.min(22, Math.max(1, count)) - 1) / 21 * 90
                   : count <= 1 ? 70 : count === 2 ? 76 : count <= 5 ? 84 : count <= 10 ? 92 : 100;
-                return <button key={city.id} type="button" className={`pfe-pin${place === city.id ? " is-active" : ""}`} data-city={city.id} style={{ left: `${city.x / 6}%`, top: `${city.y / 6}%`, "--pin-size": `${diameter}px`, "--pin-heat": `${intensity}%`, "--pin-ink": intensity > 58 ? "var(--bone)" : "var(--poppy)" } as CSSProperties} disabled={!count} aria-pressed={place === city.id} aria-controls="pfe-results" aria-label={`${c.cityButton} ${city.name[language]}: ${companyCount(count, language)}`} onClick={() => choosePlace(city.id, true)}><span className="pfe-pin__count">{count}</span><span className="pfe-pin__label">{city.name[language]}</span></button>;
+                return <button key={city.id} type="button" className={`pfe-pin${place === city.id ? " is-active" : ""}`} data-city={city.id} style={{ left: `${city.x / 6}%`, top: `${city.y / 6}%`, "--pin-size": `${diameter}px`, "--pin-heat": `${intensity}%`, "--pin-ink": isStaging ? femtechMarkerInk(mapColor, intensity) : intensity > 58 ? "var(--bone)" : "var(--poppy)", ...(isStaging ? { "--pin-active-ink": femtechMarkerInk(mapColor, 100) } : {}) } as CSSProperties} disabled={!count} aria-pressed={place === city.id} aria-controls="pfe-results" aria-label={`${c.cityButton} ${city.name[language]}: ${companyCount(count, language)}`} onClick={() => choosePlace(city.id, true)}><span className="pfe-pin__count">{count}</span><span className="pfe-pin__label">{city.name[language]}</span></button>;
               })}
             </div>
             <div className="pfe-map-footer">
