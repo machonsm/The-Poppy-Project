@@ -206,7 +206,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
               </h1>
               <p className="pp-hero__intro">{c.intro}</p>
               {(siteFeatures.companyMap || siteFeatures.mapDownload) && <>
-                <FluidLink className="pp-hero__map-link" href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}</FluidLink>
+                <FluidLink className={`pp-hero__map-link${isStaging ? " pp-hero__map-link--report" : ""}`} href={`#${mapTarget}`} onClick={event => scrollToSection(event, mapTarget)}>{c.mapCta}{isStaging && <ArrowUpRight size={24} aria-hidden="true" />}</FluidLink>
                 {isStaging && <p className="pp-hero__report-intro">{c.reportIntro}</p>}
               </>}
             </div>

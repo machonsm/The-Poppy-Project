@@ -96,8 +96,9 @@ button, summary { cursor: pointer; }
 .pp-hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 28px; animation: pp-fade-up 1s .45s var(--pp-ease) both; }
 .pp-hero__actions .pp-text-link { gap: 14px; }
 .pp-hero__map-link { width: fit-content; margin-top: 32px; }
-.pp-site .pp-hero__report-intro { max-width: 440px; margin: 14px 0 0; color: var(--olive); font-family: var(--font-sans); font-size: 15px; font-weight: 400; line-height: 1.6; }
+.pp-site .pp-hero__report-intro { max-width: 520px; margin: 20px 0 0; color: var(--olive); font-family: var(--font-sans); font-size: clamp(18px, 1.6vw, 22px); font-weight: 500; line-height: 1.5; text-wrap: pretty; }
 .pp-hero__map-link.pp-fluid.pp-fluid.pp-fluid { --fluid-ink: var(--poppy); --fluid-fill: var(--linen); --fluid-contrast: var(--poppy); background: var(--poppy); color: var(--bone); }
+.pp-site .pp-hero__map-link--report.pp-fluid.pp-fluid { --fluid-gap: 18px; min-height: clamp(64px, 6vw, 76px); padding: 18px clamp(22px, 2.4vw, 36px); font-size: clamp(18px, 1.6vw, 22px); font-weight: 600; line-height: 1.3; }
 .pp-flower-stage { position: relative; order: 2; min-width: 0; min-height: 500px; align-self: stretch; isolation: isolate; --pointer-x: 0px; --pointer-y: 0px; }
 .pp-flower-stage__mark { position: absolute; left: 50%; top: 15px; width: min(85%, 335px); color: var(--poppy); transform: translate(calc(-50% + var(--pointer-x)), calc(var(--pointer-y) + var(--flower-scroll, 0px))); transition: transform 1s var(--pp-ease); }
 .pp-flower-stage__mark .poppy-mark { width: 100%; height: auto; overflow: visible; }
