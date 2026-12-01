@@ -95,7 +95,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
     }</li>;
   };
 
-  return <section className={`pfe pp-section${isStaging ? " pfe--sector-colors" : ""}`} id="firmy" aria-labelledby="pfe-title" style={isStaging ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
+  return <section className={`pfe pp-section${isStaging ? " pfe--sector-colors pfe--compact" : ""}`} id="firmy" aria-labelledby="pfe-title" style={isStaging ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
     <div className="pp-container">
       <div className="pfe-heading">
         <div><h2 id="pfe-title">{c.title}<br />{isStaging ? <span className="pfe-heading__accent">{c.titleAccent}</span> : <em>{c.titleAccent}</em>}</h2><p className="pfe-heading__intro">{c.intro}</p></div>
@@ -137,7 +137,8 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
             </div>
           </div>
           <div className="pfe-results-column"><div className="pfe-results" id="pfe-results" ref={results} role="region" aria-label={c.resultsRegion}>
-            <div className="pfe-results__header"><div><span>{locationLabel}</span><p aria-live="polite" aria-atomic="true">{companyCount(visibleCompanies.length, language)}</p></div>{hasFilters && <button type="button" className="pfe-clear" onClick={reset} aria-label={c.clear} title={c.clear}><X size={18} aria-hidden="true" /></button>}</div>
+            {(!isStaging || hasFilters) && <div className="pfe-results__header"><div><span>{locationLabel}</span>{!isStaging && <p aria-live="polite" aria-atomic="true">{companyCount(visibleCompanies.length, language)}</p>}</div>{hasFilters && <button type="button" className="pfe-clear" onClick={reset} aria-label={c.clear} title={c.clear}><X size={18} aria-hidden="true" /></button>}</div>}
+            {isStaging && <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">{companyCount(visibleCompanies.length, language)}</p>}
             {visibleCompanies.length ? <ul className="pfe-company-list" aria-label={c.results} data-lenis-prevent>{visibleCompanies.map(companyRow)}</ul> :
               <div className="pfe-empty"><Search size={28} aria-hidden="true" /><h3>{c.noResults}</h3><p>{c.noResultsBody}</p><button type="button" className="pp-text-link" onClick={reset}>{c.clear}<ArrowRight size={16} aria-hidden="true" /></button></div>}
           </div></div>
