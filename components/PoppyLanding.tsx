@@ -68,7 +68,7 @@ const content = {
     hero: ["Poland’s platform", "for innovation", "in women’s health"],
     intro: "We connect Poland’s ecosystem with the global women’s health innovation market — FemTech.",
     mapCta: isStaging ? "Read the FemTech in Poland 2026 report" : "Explore the FemTech map",
-    reportIntro: "The first analysis of Poland’s women’s health market",
+    reportIntro: "The first analysis of the Polish women's health market",
     strip: ["Follow us on Instagram"],
     aboutTitle: <><span className="pp-heading-line"><span>What</span></span><span className="pp-heading-line"><span><em>we do.</em></span></span></>,
     aboutIntro: "We build the FemTech and women’s health innovation ecosystem in Poland and Central and Eastern Europe.",
