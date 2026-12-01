@@ -1,15 +1,15 @@
-// Health-area palette matched to the supplied report chart. Stable sector IDs
+// Exact HEX values from the supplied Poppy Project brand palette. Stable sector IDs
 // keep PL/EN labels and refreshed Google Sheets data on the same colour mapping.
 export const femtechSectorColors: Readonly<Record<string, string>> = {
-  "plodnosc-i-planowanie-rodziny": "#cca54d",
-  "ciaza-porod-i-polog": "#6e7248",
-  "zdrowie-menstruacyjne-i-intymne": "#81261f",
-  "menopauza": "#52617e",
-  "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle": "#455d4a",
-  "endometrioza-i-choroby-pokrewne": "#79583b",
-  "onkologia": "#59304b",
-  "zdrowie-dna-miednicy": "#5f8280",
-  "zdrowie-psychiczne-i-dobrostan": "#af6b48",
+  "plodnosc-i-planowanie-rodziny": "#d9a441", // Ochre
+  "ciaza-porod-i-polog": "#6e7248", // Olive
+  "zdrowie-menstruacyjne-i-intymne": "#8b1a1a", // Deep Poppy
+  "menopauza": "#4a5f7a", // Slate Blue
+  "zdrowie-hormonalne-i-holistyczne-w-tym-pcos-i-choroby-przewlekle": "#3f5a45", // Forest
+  "endometrioza-i-choroby-pokrewne": "#7a5233", // Walnut
+  "onkologia": "#5b2e48", // Plum
+  "zdrowie-dna-miednicy": "#8fa7b5", // Dusty Blue
+  "zdrowie-psychiczne-i-dobrostan": "#c4663f", // Terracotta
 };
 
 export const femtechSectorColor = (sectorId: string) => femtechSectorColors[sectorId] ?? "#8b1a1a";
