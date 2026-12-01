@@ -5,6 +5,15 @@ import { useRouter } from "next/navigation";
 import { languageFromPath, localizedPath, localizedRoute, type PoppyLanguage } from "@/lib/language-routes";
 
 const languageStorageKey = "poppy-language";
+
+export function rememberPoppyLanguage(language: PoppyLanguage) {
+  try {
+    window.localStorage.setItem(languageStorageKey, language);
+  } catch {
+    // The target URL still selects the language when storage is unavailable.
+  }
+}
+
 export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
   const router = useRouter();
   const language = useSyncExternalStore<PoppyLanguage>(
@@ -31,15 +40,11 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
     }
   }, [language]);
 
-  const setLanguage = useCallback((nextLanguage: PoppyLanguage, hash = window.location.hash) => {
+  const setLanguage = useCallback((nextLanguage: PoppyLanguage) => {
     document.documentElement.lang = nextLanguage;
-    try {
-      window.localStorage.setItem(languageStorageKey, nextLanguage);
-    } catch {
-      // The selection still applies to the current document without persistence.
-    }
+    rememberPoppyLanguage(nextLanguage);
     const targetPath = localizedRoute(window.location.pathname, nextLanguage);
-    const target = `${targetPath}${window.location.search}${hash}`;
+    const target = `${targetPath}${window.location.search}${window.location.hash}`;
     router.push(target);
   }, [router]);
 

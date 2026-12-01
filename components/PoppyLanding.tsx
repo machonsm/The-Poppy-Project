@@ -20,7 +20,7 @@ import { sitePath } from "@/lib/site-path";
 import { languageHome } from "@/lib/language-routes";
 import { events, type EventRegion } from "@/data/events";
 import { currentEventDay, isUpcomingEvent, subscribeEventDay } from "@/lib/event-dates";
-import { usePoppyLanguage } from "@/lib/use-poppy-language";
+import { rememberPoppyLanguage, usePoppyLanguage } from "@/lib/use-poppy-language";
 import type { PoppyLanguage } from "@/lib/language-routes";
 import { links } from "@/data/links";
 import { mapAssets } from "@/data/map-assets";
@@ -277,12 +277,12 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                     href={`${languageHome(otherReportLanguage)}#mapa`}
                     hrefLang={otherReportLanguage}
                     onClick={event => {
-                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                      event.preventDefault();
-                      setLanguage(otherReportLanguage, "#mapa");
+                      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      rememberPoppyLanguage(otherReportLanguage);
                     }}
                   >
-                    {language === "pl" ? "in English" : "po polsku"}
+                    {language === "pl" ? "in English" : "po polsku"}{" "}
+                    <span aria-hidden="true">↗</span>
                   </a>
                 </p>
               ) : (
