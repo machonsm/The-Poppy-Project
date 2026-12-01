@@ -7,6 +7,7 @@
 .pfe-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 48px; margin-bottom: 48px; }
 .pfe-heading .pp-eyebrow { color: var(--olive); }
 .pfe-heading h2 em { color: var(--poppy); }
+.pfe-heading__accent { color: var(--poppy); }
 .pfe-heading__intro { max-width: 560px !important; margin: 24px 0 0; color: var(--pp-muted); }
 .pfe-stats { display: flex; flex-shrink: 0; gap: 36px; margin: 0 0 5px; }
 .pfe-stats > div { min-width: 110px; border-left: 1px solid var(--pp-line); padding-left: 24px; }
