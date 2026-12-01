@@ -74,7 +74,7 @@ export function PoppyAboutPage({ initialLanguage = "pl" }: { initialLanguage?: P
             <div className="pp-team">
               {c.team.map(person => <article className={`pp-team__person pp-team__person--${person.image}`} key={person.image}>
                 <div className="pp-team__portrait"><Image src={sitePath(`/team/${person.image}.webp`)} alt={person.name} width={900} height={900} sizes="(max-width: 650px) 90vw, 360px" /></div>
-                <AnimatedBiography name={person.name} role={person.role} bio={person.bio} />
+                <AnimatedBiography name={person.name} role={isStaging ? undefined : person.role} bio={person.bio} />
               </article>)}
             </div>
           </div>
