@@ -53,7 +53,7 @@ const content = {
       { label: "Artykuły", href: "/artykuly/" },
       { label: "Podcast", href: "/podcast/" }
     ],
-    mapTitle: isStaging ? <>Raport FemTech<br /><em>w Polsce 2026</em></> : <>Mapa Polskiego<br /><em>FemTechu 2025.</em></>,
+    mapTitle: isStaging ? "Raport FemTech w Polsce 2026" : <>Mapa Polskiego<br /><em>FemTechu 2025.</em></>,
     mapBody: isStaging ? <><strong>Pobierz nasz autorski raport — FemTech w Polsce 2026: Polski rynek zdrowia kobiet i perspektywy rozwoju.</strong><br /><br />Pierwszy raport poświęcony ekosystemowi FemTech w Polsce. Poznaj lokalne firmy, obszary innowacji i perspektywy rozwoju rynku technologii dla zdrowia kobiet.</> : <><strong>Pobierz naszą autorską mapę FemTechu w Polsce.</strong><br /><br />To pierwsze zestawienie polskiego ekosystemu stworzone w oparciu o dostępne informacje i naszą bieżącą wiedzę o tej branży!</>,
     mapName: isStaging ? "Raport FemTech w Polsce" : "Mapa Polskiego FemTechu", mapDownload: isStaging ? "Pobierz raport" : "Pobierz mapę", mapFree: isStaging ? "Edycja 2026 · Bezpłatny dostęp" : "Edycja 2025 · Bezpłatny dostęp", mapFile: "Dokument · PDF", reportPending: "PDF wkrótce", mapJoin: "Twojej firmy jeszcze tu nie ma?", mapJoinCta: "Daj nam znać",
     eventsTitle: <>Dobre spotkania.<br /><em>Nowe możliwości.</em></>,
@@ -84,7 +84,7 @@ const content = {
       { label: "Articles", href: "/en/articles/" },
       { label: "Podcast", href: "/en/podcast/" }
     ],
-    mapTitle: isStaging ? <>FemTech in Poland<br /><em>Report 2026</em></> : <>Polish FemTech<br /><em>Map 2025.</em></>,
+    mapTitle: isStaging ? "FemTech in Poland Report 2026" : <>Polish FemTech<br /><em>Map 2025.</em></>,
     mapBody: isStaging ? <><strong>Download our original report — FemTech in Poland 2026: The Polish women’s health market and growth outlook.</strong><br /><br />The first report dedicated to Poland’s FemTech ecosystem. Discover local companies, areas of innovation and growth opportunities in technologies for women’s health.</> : <><strong>Download our original map of Poland’s FemTech ecosystem.</strong><br /><br />It is the first overview of the Polish ecosystem created from publicly available information and our current knowledge of the sector.</>,
     mapName: isStaging ? "FemTech in Poland Report" : "Polish FemTech Map", mapDownload: isStaging ? "Download the report" : "Download the map", mapFree: isStaging ? "2026 edition · Free access" : "2025 edition · Free access", mapFile: "Document · PDF", reportPending: "PDF coming soon", mapJoin: "Don’t see your company yet?", mapJoinCta: "Let us know",
     eventsTitle: <>Great encounters.<br /><em>New possibilities.</em></>,
@@ -120,7 +120,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   };
   const publicationCover = <>
     <Image className="pp-map-art__poster" src={mapAsset.poster} alt={`${c.mapName} ${publicationYear}`} width={mapAsset.width} height={mapAsset.height} sizes="(max-width: 600px) calc(100vw - 40px), (max-width: 1000px) 40vw, 420px" />
-    <span className="pp-map-art__caption"><span>{c.mapName} · {publicationYear}</span>{mapAsset.pdf && <Download size={18} aria-hidden="true" />}</span>
+    <span className="pp-map-art__caption"><span>{isStaging ? `${c.mapName} ${publicationYear} · PDF` : `${c.mapName} · ${publicationYear}`}</span>{mapAsset.pdf && <Download size={18} aria-hidden="true" />}</span>
   </>;
   const today = useSyncExternalStore(subscribeEventDay, currentEventDay, () => initialEventDay);
   const upcomingEvents = today ? events.filter(event => isUpcomingEvent(event, today)) : [];
@@ -256,15 +256,15 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
 
         <div className="pp-events-stack">
         {siteFeatures.mapDownload &&
-        <section className="pp-map pp-section" id="mapa" aria-labelledby="map-heading">
+        <section className={`pp-map pp-section${isStaging ? " pp-map--report" : ""}`} id="mapa" aria-labelledby="map-heading">
           <div className="pp-container pp-map__grid">
             <div className="pp-map__copy" data-reveal>
               <h2 id="map-heading">{c.mapTitle}</h2>
               <p className="pp-map__description">{c.mapBody}</p>
-              <span className="pp-map__edition">{c.mapFree}</span>
+              {!isStaging && <span className="pp-map__edition">{c.mapFree}</span>}
               {mapAsset.pdf ? <a {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a> :
                 <button {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" type="button" disabled aria-describedby="report-file-status">{c.mapDownload}</button>}
-              <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>
+              {(!isStaging || !mapAsset.pdf) && <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>}
               <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
             </div>
             {mapAsset.pdf ? <a {...downloadAttributes} href={mapAsset.pdf} download={mapAsset.filename} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
