@@ -25,7 +25,7 @@ import { rememberPoppyLanguage, usePoppyLanguage } from "@/lib/use-poppy-languag
 import type { PoppyLanguage } from "@/lib/language-routes";
 import { links } from "@/data/links";
 import { mapAssets } from "@/data/map-assets";
-import { reportAssets, reportOpensInDrive } from "@/data/report-assets";
+import { reportAssets } from "@/data/report-assets";
 import { PRIVACY_VERSION, privacyRoutes } from "@/data/privacy";
 
 type EventFilter = "all" | EventRegion;
@@ -116,9 +116,6 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   usePoppyScroll(root);
   const c = content[language];
   const mapAsset = reportReleaseEnabled ? reportAssets[language] : { ...mapAssets[language], width: 595, height: 842 };
-  const reportLinkAttributes = reportOpensInDrive
-    ? { target: "_blank", rel: "noopener noreferrer", "data-download-filename": mapAsset.filename }
-    : { download: mapAsset.filename };
   const mapTarget = reportReleaseEnabled ? "mapa" : siteFeatures.companyMap ? "firmy" : "mapa";
   const publicationYear = reportReleaseEnabled ? 2026 : 2025;
   const downloadAttributes = {
@@ -273,7 +270,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
               <h2 id="map-heading">{c.mapTitle}</h2>
               {reportReleaseEnabled ? <div className="pp-map__description">{c.mapBody}</div> : <p className="pp-map__description">{c.mapBody}</p>}
               {!reportReleaseEnabled && <span className="pp-map__edition">{c.mapFree}</span>}
-              {mapAsset.pdf ? <a {...downloadAttributes} {...reportLinkAttributes} inert={reportDownloadBlocked} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf}>{c.mapDownload}</a> :
+              {mapAsset.pdf ? <a {...downloadAttributes} download={mapAsset.filename} inert={reportDownloadBlocked} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf}>{c.mapDownload}</a> :
                 <button {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" type="button" disabled aria-describedby="report-file-status">{c.mapDownload}</button>}
               {(!reportReleaseEnabled || !mapAsset.pdf) && <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>}
               {reportReleaseEnabled ? (
@@ -295,7 +292,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                 <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
               )}
             </div>
-            {mapAsset.pdf ? <a {...downloadAttributes} {...reportLinkAttributes} inert={reportDownloadBlocked} href={mapAsset.pdf} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
+            {mapAsset.pdf ? <a {...downloadAttributes} download={mapAsset.filename} inert={reportDownloadBlocked} href={mapAsset.pdf} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
               <div className="pp-map-art" data-reveal>{publicationCover}</div>}
           </div>
         </section>

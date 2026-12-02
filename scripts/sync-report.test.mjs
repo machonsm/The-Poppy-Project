@@ -36,17 +36,18 @@ async function workspace(run) {
   finally { await rm(folder, { recursive: true, force: true }); }
 }
 
-test('Missing configuration leaves downloads pending; incomplete or non-staging configuration cannot publish PDFs', async () => {
+test('Unconfigured staging leaves downloads pending and production requires both source links', async () => {
   await workspace(async options => {
     const loadPdf = async () => { throw new Error('Must not request a file'); };
     await syncReport({ ...options, env: {}, loadPdf });
     for (const invalid of [
       { ...env, REPORT_EN_DRIVE_URL: '' },
-      { ...env, NEXT_PUBLIC_SITE_ENV: 'production' },
+      { NEXT_PUBLIC_SITE_ENV: 'production' },
+      { ...env, NEXT_PUBLIC_SITE_ENV: 'local' },
       { ...env, REPORT_EN_DRIVE_URL: env.REPORT_PL_DRIVE_URL },
       { ...env, REPORT_PL_DRIVE_URL: 'https://example.com/report.pdf' },
       { ...env, REPORT_PL_DRIVE_URL: 'https://drive.google.com/drive/folders/report_polish_123' },
-    ]) await assert.rejects(syncReport({ ...options, env: invalid, loadPdf }));
+    ]) await assert.rejects(syncReport({ ...options, env: invalid, loadPdf }), /Configure both|require a staging or production|two different|sharing link/);
     assert.equal(await readFile(options.manifest, 'utf8'), options.saved);
   });
 });
@@ -68,7 +69,7 @@ test('Both language downloads preserve the original bytes and use separate immut
       report_polish_123: Buffer.from('%PDF-1.7\nPolish fixture\n%%EOF'),
       report_english_123: Buffer.from('%PDF-1.7\nEnglish fixture\n%%EOF'),
     };
-    const result = await syncReport({ ...options, env, loadPdf: async id => files[id] });
+    const result = await syncReport({ ...options, env: { ...env, NEXT_PUBLIC_SITE_ENV: 'production' }, loadPdf: async id => files[id] });
     assert.deepEqual(JSON.parse(await readFile(options.manifest, 'utf8')), result);
     const publicManifest = JSON.parse(await readFile(new URL('manifest.json', options.destination), 'utf8'));
     assert.deepEqual(publicManifest, { report_id: 'polish-femtech-report-2026', downloads: result });

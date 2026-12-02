@@ -22,7 +22,7 @@ export function trackDownloadClick(event: MouseEvent) {
     resource_id: downloadId,
     document_language: documentLanguage,
     download_placement: link.dataset.downloadPlacement || "unspecified",
-    file_name: link.dataset.downloadFilename || link.download || url.pathname.split("/").pop(),
+    file_name: link.download || url.pathname.split("/").pop(),
     link_url: url.href,
     transport_type: "beacon"
   });

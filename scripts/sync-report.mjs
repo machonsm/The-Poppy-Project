@@ -12,11 +12,12 @@ export async function syncReport({
   manifest = new URL('../data/report-downloads.json', import.meta.url),
 } = {}) {
   const urls = { pl: env.REPORT_PL_DRIVE_URL?.trim(), en: env.REPORT_EN_DRIVE_URL?.trim() };
-  if (!urls.pl && !urls.en) {
+  const production = env.NEXT_PUBLIC_SITE_ENV === 'production';
+  if (!urls.pl && !urls.en && !production) {
     console.log('Report PDFs are not connected yet; keeping the saved download state.');
     return;
   }
-  if (env.NEXT_PUBLIC_SITE_ENV !== 'staging') throw new Error('Report PDF imports are currently enabled only on staging');
+  if (!production && env.NEXT_PUBLIC_SITE_ENV !== 'staging') throw new Error('Report PDF imports require a staging or production build');
   if (!urls.pl || !urls.en) throw new Error('Configure both the PL and EN report PDF links before enabling downloads');
   const ids = {};
   for (const language of ['pl', 'en']) {
