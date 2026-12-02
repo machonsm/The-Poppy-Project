@@ -17,6 +17,7 @@ import { usePoppyScroll } from "@/components/motion/usePoppyScroll";
 import { siteFeatures } from "@/lib/features";
 import { isStaging } from "@/lib/analytics-config";
 import { sitePath } from "@/lib/site-path";
+import { useCookieConsent } from "@/lib/cookie-consent";
 import { languageHome } from "@/lib/language-routes";
 import { events, type EventRegion } from "@/data/events";
 import { currentEventDay, isUpcomingEvent, subscribeEventDay } from "@/lib/event-dates";
@@ -102,6 +103,8 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   initialEventDay?: string;
 }) {
   const [language, setLanguage] = usePoppyLanguage(initialLanguage);
+  const { hasChoice } = useCookieConsent();
+  const reportDownloadBlocked = isStaging && !hasChoice;
   const otherReportLanguage = language === "pl" ? "en" : "pl";
   const [filter, setFilter] = useState<EventFilter>("all");
   const [formStatus, setFormStatus] = useState<"idle" | "sending" | "success" | "error">("idle");
@@ -267,7 +270,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
               <h2 id="map-heading">{c.mapTitle}</h2>
               {isStaging ? <div className="pp-map__description">{c.mapBody}</div> : <p className="pp-map__description">{c.mapBody}</p>}
               {!isStaging && <span className="pp-map__edition">{c.mapFree}</span>}
-              {mapAsset.pdf ? <a {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a> :
+              {mapAsset.pdf ? <a {...downloadAttributes} inert={reportDownloadBlocked} data-download-placement="featured-button" className="pp-button pp-button--light" href={mapAsset.pdf} download={mapAsset.filename}>{c.mapDownload}</a> :
                 <button {...downloadAttributes} data-download-placement="featured-button" className="pp-button pp-button--light" type="button" disabled aria-describedby="report-file-status">{c.mapDownload}</button>}
               {(!isStaging || !mapAsset.pdf) && <span id="report-file-status" className="pp-map__file">{mapAsset.pdf ? c.mapFile : c.reportPending}</span>}
               {isStaging ? (
@@ -289,7 +292,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                 <p className="pp-map__join">{c.mapJoin} <a href="#zglos-firme">{c.mapJoinCta} ↗</a></p>
               )}
             </div>
-            {mapAsset.pdf ? <a {...downloadAttributes} href={mapAsset.pdf} download={mapAsset.filename} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
+            {mapAsset.pdf ? <a {...downloadAttributes} inert={reportDownloadBlocked} href={mapAsset.pdf} download={mapAsset.filename} data-download-placement="featured-cover" className="pp-map-art" aria-label={c.mapDownload} data-reveal>{publicationCover}</a> :
               <div className="pp-map-art" data-reveal>{publicationCover}</div>}
           </div>
         </section>
