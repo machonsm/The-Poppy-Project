@@ -22,7 +22,7 @@ export async function checkReportDownloads({ send, evaluate, navigate, until, so
       await navigate(language === 'pl' ? '/' : '/en/');
       await evaluate("document.querySelector('.poppy-cookie button')?.click()");
       assert(await evaluate("!window.gtag"), 'Rejected Analytics must stay disabled during native report downloads');
-      const links = await evaluate("Array.from(document.querySelectorAll('#mapa a[download]')).map(a => ({href:a.href,filename:a.download,language:a.dataset.documentLanguage,kind:a.dataset.downloadKind,id:a.dataset.downloadId,placement:a.dataset.downloadPlacement}))");
+      const links = await evaluate("Array.from(document.querySelectorAll('#raport a[download]')).map(a => ({href:a.href,filename:a.download,language:a.dataset.documentLanguage,kind:a.dataset.downloadKind,id:a.dataset.downloadId,placement:a.dataset.downloadPlacement}))");
       assert.equal(links.length, 2, 'Report button and cover must both download the connected PDF');
       assert(links.every(link => link.language === language && link.kind === 'report' && link.id === 'polish-femtech-report-2026'));
       assert.equal(links[0].href, links[1].href);
@@ -39,7 +39,7 @@ export async function checkReportDownloads({ send, evaluate, navigate, until, so
       assert(hash, 'Language-specific, immutable PDF URL missing');
       for (const placement of ['featured-button', 'featured-cover']) {
         const before = new Set(downloads.keys());
-        await evaluate(`document.querySelector('#mapa a[data-download-placement=${placement}]').click()`);
+        await evaluate(`document.querySelector('#raport a[data-download-placement=${placement}]').click()`);
         let downloaded;
         await until(async () => {
           downloaded = Array.from(downloads.values()).find(item => !before.has(item.guid) && item.state === 'completed');

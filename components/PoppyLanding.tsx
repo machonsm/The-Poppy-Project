@@ -116,7 +116,8 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   usePoppyScroll(root);
   const c = content[language];
   const mapAsset = reportReleaseEnabled ? reportAssets[language] : { ...mapAssets[language], width: 595, height: 842 };
-  const mapTarget = reportReleaseEnabled ? "mapa" : siteFeatures.companyMap ? "firmy" : "mapa";
+  const publicationSectionId = reportReleaseEnabled ? "raport" : "mapa";
+  const mapTarget = reportReleaseEnabled || !siteFeatures.companyMap ? publicationSectionId : "firmy";
   const publicationYear = reportReleaseEnabled ? 2026 : 2025;
   const downloadAttributes = {
     "data-download-id": reportReleaseEnabled ? "polish-femtech-report-2026" : "polish-femtech-map-2025",
@@ -264,7 +265,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
 
         <div className="pp-events-stack">
         {siteFeatures.mapDownload &&
-        <section className={`pp-map pp-section${reportReleaseEnabled ? " pp-map--report" : ""}`} id="mapa" aria-labelledby="map-heading">
+        <section className={`pp-map pp-section${reportReleaseEnabled ? " pp-map--report" : ""}`} id={publicationSectionId} aria-labelledby="map-heading">
           <div className="pp-container pp-map__grid">
             <div className="pp-map__copy" data-reveal>
               <h2 id="map-heading">{c.mapTitle}</h2>
@@ -277,7 +278,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
                 <p className="pp-map__join" lang={otherReportLanguage}>
                   {language === "pl" ? "The report is also available" : "Raport dostępny również"}{" "}
                   <a
-                    href={`${languageHome(otherReportLanguage)}#mapa`}
+                    href={`${languageHome(otherReportLanguage)}#${publicationSectionId}`}
                     hrefLang={otherReportLanguage}
                     onClick={event => {
                       if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

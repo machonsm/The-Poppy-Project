@@ -12,17 +12,17 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
     await evaluate("localStorage.removeItem('poppy-cookie-consent-v3')");
     await navigate(language === "pl" ? "/" : "/en/");
     await until(() => evaluate("!!document.querySelector('.poppy-cookie')"), "Consent banner missing");
-    const publication = await evaluate("(() => { const button = document.querySelector('#mapa [data-download-placement=featured-button]'); return { id: button.dataset.downloadId, kind: button.dataset.downloadKind, pending: button.disabled === true }; })()");
+    const publication = await evaluate("(() => { const button = document.querySelector('.pp-map [data-download-placement=featured-button]'); return { id: button.dataset.downloadId, kind: button.dataset.downloadKind, pending: button.disabled === true }; })()");
     if (publication.pending) {
       assert.equal(publication.kind, "report");
-      assert.equal(await evaluate("document.querySelectorAll('#mapa a[download]').length"), 0, "Pending report must not link to the old map");
-      await click("#mapa button[disabled]");
+      assert.equal(await evaluate("document.querySelectorAll('.pp-map a[download]').length"), 0, "Pending report must not link to the old map");
+      await click(".pp-map button[disabled]");
       assert.equal((await recorded()).length, 0, "Pending report click recorded a download");
       // Test-only stand-ins exercise the real tracking attributes prepared for
       // future PL/EN files. Never publish a placeholder as an available report.
       await evaluate(`(() => {
-        const button = document.querySelector('#mapa button[disabled]');
-        const cover = document.querySelector('#mapa .pp-map-art');
+        const button = document.querySelector('.pp-map button[disabled]');
+        const cover = document.querySelector('.pp-map .pp-map-art');
         for (const [element, placement] of [[button, 'featured-button'], [cover, 'featured-cover']]) {
           const link = document.createElement('a');
           link.href = new URL('mapa-polskiego-femtechu-2025.pdf?token=test#cover', location.href).href;
@@ -32,19 +32,19 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
         }
       })()`);
     }
-    await click("#mapa a[data-download-placement=featured-button]");
+    await click(".pp-map a[data-download-placement=featured-button]");
     assert.equal((await recorded()).length, 0, "Download tracked before consent");
     await evaluate("document.querySelector('.poppy-cookie button').click()");
     await until(() => evaluate("!document.querySelector('.poppy-cookie')"), "Refusal did not close banner");
-    await click("#mapa a[data-download-placement=featured-cover]");
+    await click(".pp-map a[data-download-placement=featured-cover]");
     assert.equal((await recorded()).length, 0, "Download tracked after refusal");
 
     await click(".poppy-cookie-settings");
     await until(() => evaluate("!!document.querySelector('.poppy-cookie')"), "Settings did not open");
     await evaluate("Array.from(document.querySelectorAll('.poppy-cookie button')).find(b => /Akceptuj|Accept/.test(b.textContent)).click()");
     await until(() => evaluate("typeof window.gtag === 'function'"), "Analytics not initialized");
-    await click("#mapa a[data-download-placement=featured-button]");
-    await click("#mapa a[data-download-placement=featured-cover] img");
+    await click(".pp-map a[data-download-placement=featured-button]");
+    await click(".pp-map a[data-download-placement=featured-cover] img");
     const publicationEvents = await recorded();
     assert.equal(publicationEvents.length, 2, "Each download action must queue one event");
     assert(publicationEvents.every(event => event[1] === `${publication.kind}_download` && event[2].document_language === language && event[2].resource_id === publication.id));
@@ -57,7 +57,7 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
     const documentLanguage = language === "pl" ? "en" : "pl";
     await evaluate(`(() => {
       const a = document.createElement('a');
-      a.id = 'test-report-download'; a.href = document.querySelector('#mapa a[download]').href + '?token=test#cover'; a.download = 'test.pdf';
+      a.id = 'test-report-download'; a.href = document.querySelector('.pp-map a[download]').href + '?token=test#cover'; a.download = 'test.pdf';
       a.dataset.downloadId = 'test-report'; a.dataset.downloadKind = 'report'; a.dataset.documentLanguage = ${JSON.stringify(documentLanguage)}; a.dataset.downloadPlacement = 'test-only';
       document.body.append(a);
       // Stop this synthetic navigation after the real document-level tracker
@@ -74,7 +74,7 @@ export async function checkDownloads({ send, evaluate, navigate, until, delay })
     await evaluate("const record = JSON.parse(localStorage.getItem('poppy-cookie-consent-v3')); record.at = 0; localStorage.setItem('poppy-cookie-consent-v3', JSON.stringify(record)); document.querySelector('#test-report-download').click()");
     await delay(100);
     assert.equal((await recorded()).length, 3, "Expired consent allowed download tracking");
-    assert.equal(await evaluate("document.querySelectorAll('#mapa a[download]').length"), 2, "Native download links missing");
+    assert.equal(await evaluate("document.querySelectorAll('.pp-map a[download]').length"), 2, "Native download links missing");
     console.log(`PASS: ${language} download clicks, consent/refusal/expiry, distinct map/report events, explicit PDF language, query removal`);
   }
 }

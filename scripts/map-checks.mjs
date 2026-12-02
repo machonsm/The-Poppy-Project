@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 export async function checkReportNavigation({ send, evaluate, navigate, until, delay }) {
-  const aligned = () => evaluate("(() => { const section = document.querySelector('#mapa'); const header = document.querySelector('.pp-header'); return !!section && Math.abs(section.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 2; })()");
+  const aligned = () => evaluate("(() => { const section = document.querySelector('#raport'); const header = document.querySelector('.pp-header'); return !!section && Math.abs(section.getBoundingClientRect().top - header.getBoundingClientRect().bottom) < 2; })()");
   for (const motion of ["no-preference", "reduce"]) {
     await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: motion }] });
     for (const width of [390, 1440, 2560]) {
@@ -13,14 +13,14 @@ export async function checkReportNavigation({ send, evaluate, navigate, until, d
         if (await evaluate("location.origin !== 'null'")) await evaluate("localStorage.removeItem('poppy-language')");
         await navigate(language === "pl" ? "/" : "/en/");
         await evaluate("document.querySelector('.poppy-cookie button')?.click()");
-        assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), "#mapa");
+        assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), "#raport");
         await evaluate("document.querySelector('.pp-hero__map-link').click()");
         await until(aligned, "Report button exposed a strip of the previous section");
         await delay(200);
         assert(await aligned(), "Report anchor moved after scrolling settled");
 
         await navigate(language === "pl" ? "/materialy/" : "/en/resources/");
-        await evaluate("location.assign(new URL('../#mapa', location.href).href)");
+        await evaluate("location.assign(new URL('../#raport', location.href).href)");
         await until(aligned, "Direct report anchor from another page exposed the previous section");
         await delay(200);
         assert(await aligned(), "Report deep link moved after the page settled");
@@ -71,8 +71,8 @@ export async function checkCompanyMap({ send, evaluate, navigate, until, delay }
       assert.equal(await evaluate("document.querySelectorAll('a.pfe-company').length"), 39);
       assert.equal(await evaluate("document.querySelectorAll('.pfe-company--unlinked').length"), 2);
       assert(await evaluate("Array.from(document.querySelectorAll('a.pfe-company')).every(a => a.href.startsWith('https://') && a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'))"), "Company website links are invalid");
-      const previewReport = await evaluate("!!document.querySelector('#mapa [data-download-kind=report]')");
-      assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), previewReport ? "#mapa" : "#firmy");
+      const hasReport = await evaluate("!!document.querySelector('#raport [data-download-kind=report]')");
+      assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), hasReport ? "#raport" : "#firmy");
       const openMap = () => evaluate("(() => { if (getComputedStyle(document.querySelector('.pp-nav')).display === 'none') document.querySelector('.pp-menu-toggle').click(); Array.from(document.querySelectorAll('.pp-nav a')).find(a => a.hash === '#firmy').click(); })()");
       const mapAligned = () => evaluate("Math.abs(document.querySelector('#firmy').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3");
       await openMap();
@@ -155,7 +155,7 @@ export async function checkCompanyMap({ send, evaluate, navigate, until, delay }
       await evaluate("document.querySelector('.pfe-empty button').click()");
       await until(async () => (await count()) === total, "Empty-state reset failed");
       assert(await evaluate("document.documentElement.scrollWidth <= innerWidth + 1"), "Horizontal page overflow");
-      assert(await evaluate("!!document.querySelector('#mapa a[download], #mapa button[disabled][data-download-kind=report]')"), "Download or pending report button missing");
+      assert(await evaluate("!!document.querySelector('.pp-map a[download], #raport button[disabled][data-download-kind=report]')"), "Download or pending report button missing");
       console.log(`PASS: ${language} ${screen.width}px latest CSV, direct links, missing websites, city filters, variable circles, unknown locations and responsive layout`);
     }
   }
