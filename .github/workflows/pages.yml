@@ -68,7 +68,7 @@ jobs:
         run: echo "::warning::Substack refresh failed. Publishing the website with the saved article list; new articles will appear after a successful refresh."
       - name: Import the final report PDFs
         env:
-          REPORT_PL_DRIVE_URL: https://drive.google.com/file/d/1rSBfcy-83IKFEsx1Ptpjl2_Jt1UwQxNT/view
+          REPORT_PL_DRIVE_URL: https://drive.google.com/file/d/12oRJbdqfMmnETvNB0D3V47VwwoV4cckK/view
           REPORT_EN_DRIVE_URL: https://drive.google.com/file/d/1Dy7UP44bd7PO_90CeJNs99Lm2M8MLB5d/view
         run: node scripts/sync-report.mjs
       - name: Build the static site
