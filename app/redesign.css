@@ -163,6 +163,15 @@ html[data-site-env="staging"] .pp-hero h1 em { font-style: italic; }
 .pp-team__bio[open] summary > svg { transform: rotate(45deg); }
 .pp-team__description { padding-bottom: 26px; animation: pp-fade-up .35s var(--pp-ease); }
 .pp-team__description p { margin: 0; color: var(--pp-muted); }
+.pp-team__linkedin {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-top: 6px;
+  color: var(--poppy);
+}
+.pp-team__linkedin:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .pp-map { background: var(--poppy); color: var(--bone); overflow: hidden; --poppy-cutout: #8b1a1a; }
 .pp-map__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12%; align-items: center; }
