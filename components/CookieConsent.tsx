@@ -106,7 +106,16 @@ export function CookieConsent() {
   </section>;
 
   return requiresChoice ? (
-    <dialog className="poppy-cookie-modal" ref={modal} aria-labelledby="poppy-cookie-title" data-lenis-prevent>
+    <dialog
+      className="poppy-cookie-modal"
+      ref={modal}
+      aria-labelledby="poppy-cookie-title"
+      closedby="none"
+      data-lenis-prevent
+      onKeyDown={event => {
+        if (event.key === "Escape") event.preventDefault();
+      }}
+    >
       {banner}
     </dialog>
   ) : banner;
