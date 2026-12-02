@@ -6,7 +6,7 @@ import { CONSENT_STORAGE_KEY, PRIVACY_CONTROLLER, privacyRoutes } from "@/data/p
 import { languageFromPath } from "@/lib/language-routes";
 import { sitePath } from "@/lib/site-path";
 import { trackDownloadClick } from "@/lib/download-analytics";
-import { gaMeasurementId, goatCounterEnabled, isStaging } from "@/lib/analytics-config";
+import { analyticsDebugEnabled, gaMeasurementId, goatCounterEnabled, isStaging } from "@/lib/analytics-config";
 import { reportReleaseEnabled } from "@/lib/features";
 import { COOKIE_SETTINGS_EVENT, CONSENT_MAX_AGE, clearAnalyticsCookies, saveCookiePreferences, useCookieConsent, type CookiePreferences } from "@/lib/cookie-consent";
 import "./cookie-consent.css";
@@ -64,7 +64,7 @@ export function CookieConsent() {
         document.body.appendChild(goat);
       }
     }
-    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title, ...(isStaging ? { debug_mode: true } : {}) });
+    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title, ...(analyticsDebugEnabled() ? { debug_mode: true } : {}) });
   }, [consent.analytics, pathname]);
 
   useEffect(() => {

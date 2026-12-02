@@ -6,3 +6,8 @@ export const gaMeasurementId = configuredId && /^G-[A-Z0-9]+$/.test(configuredId
   ? configuredId
   : isStaging ? null : "G-ECRT7MG1R3";
 export const goatCounterEnabled = !isStaging;
+
+export function analyticsDebugEnabled() {
+  return isStaging || (typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("poppy_ga_debug") === "1");
+}
