@@ -1,4 +1,16 @@
-# Activation checklist
+# Report counter activation
+
+## Production setup
+
+1. Create a separate D1 database for production, such as `poppy-report-downloads`. Run [schema.sql](schema.sql) in its Console and bind the database to the Worker as `DB`.
+2. Create the Worker `poppy-report-counter` on the existing `joinpoppypl.workers.dev` subdomain. In Variables and Secrets, set the text variable `REPORT_COUNTER_ENV` to `production` and add a secret named `STATS_TOKEN` with a strong random password of at least 32 characters. Keep invocation logs disabled.
+3. Paste [worker.mjs](worker.mjs) into the Worker's code editor and deploy. Open `/health` and check for `environment: "production"`, `ready: true`, and all three checks set to true. Use `/stats` to see totals for PL and EN.
+4. On the main GitHub repository, set the Actions variable `REPORT_COUNTER_URL` to the approved Worker origin and run the production Pages workflow. The workflow checks both PDF attachments before deploying. Without the variable it uses direct PDF links from GitHub Pages.
+5. Test the report button after denying optional analytics. Check that the download starts directly and that the correct language total increased. A test download adds to the total.
+
+The Worker reads the live report manifest on `joinpoppy.pl`. Rebuilding with replacement PDFs updates the files it serves while keeping existing PL and EN totals for this report.
+
+## Archived staging setup
 
 Do not enable the GitHub variable until all dashboard setup steps in README.md are complete and the controller has reviewed the described provider/data processing configuration.
 

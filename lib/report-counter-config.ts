@@ -1,11 +1,11 @@
-import { isStaging } from "@/lib/analytics-config";
-
 const configured = process.env.NEXT_PUBLIC_REPORT_COUNTER_URL?.trim();
-const approvedOrigin = "https://poppy-report-counter-staging.joinpoppypl.workers.dev";
+const environment = process.env.NEXT_PUBLIC_SITE_ENV;
+const approvedOrigin = environment === "staging" ? "https://poppy-report-counter-staging.joinpoppypl.workers.dev" :
+  environment === "production" ? "https://poppy-report-counter.joinpoppypl.workers.dev" : null;
 
-// Activation is an explicit staging-only build setting, after /health passes.
-export const reportCounterBaseUrl = isStaging && configured ? (() => {
+// Activation is explicit and limited to the Worker for this site's environment.
+export const reportCounterBaseUrl = approvedOrigin && configured ? (() => {
   const url = new URL(configured);
-  if (url.origin !== approvedOrigin || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname)) throw new Error("Invalid staging report counter URL");
+  if (url.origin !== approvedOrigin || url.username || url.password || url.search || url.hash || !["", "/"].includes(url.pathname)) throw new Error("Invalid report counter URL");
   return url.origin;
 })() : null;
