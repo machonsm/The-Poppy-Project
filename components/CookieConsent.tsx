@@ -26,8 +26,13 @@ export function CookieConsent() {
   useEffect(() => {
     const dialog = modal.current;
     if (!requiresChoice || !dialog) return;
+    const keepOpen = (event: Event) => event.preventDefault();
+    dialog.addEventListener("cancel", keepOpen);
     dialog.showModal();
-    return () => dialog.close();
+    return () => {
+      dialog.removeEventListener("cancel", keepOpen);
+      dialog.close();
+    };
   }, [requiresChoice]);
 
   useEffect(() => {
@@ -101,7 +106,7 @@ export function CookieConsent() {
   </section>;
 
   return requiresChoice ? (
-    <dialog className="poppy-cookie-modal" ref={modal} aria-labelledby="poppy-cookie-title" data-lenis-prevent onCancel={event => event.preventDefault()}>
+    <dialog className="poppy-cookie-modal" ref={modal} aria-labelledby="poppy-cookie-title" data-lenis-prevent>
       {banner}
     </dialog>
   ) : banner;
