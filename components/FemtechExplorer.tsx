@@ -17,7 +17,7 @@ const copy = {
     companies: "Firmy w bazie", cities: "Miasta w Polsce", search: "Szukaj firmy", searchLabel: "Szukaj w bazie firm", sector: "Obszar zdrowia", allSectors: "Wszystkie obszary", location: "Lokalizacja", allPlaces: "Wszystkie miejsca", unknown: "Brak lokalizacji", clear: "Wyczyść filtry",
     mapLabel: "Mapa polskiego FemTechu", cityButton: "Pokaż firmy w mieście", results: "Lista firm", resultsRegion: "Wyniki wyszukiwania firm", allCompanies: "Cała baza", noResults: "Brak wyników.", noResultsBody: "Zmień obszar, lokalizację lub wyszukiwaną nazwę.",
     website: "Odwiedź stronę", newTab: "otwiera się w nowej karcie", noWebsite: "Brak adresu strony WWW", noLocation: "Brak lokalizacji",
-    mapNote: "Większe i ciemniejsze koła oznaczają więcej firm pasujących do filtrów. Punkty wskazują miejscowości, nie adresy siedzib. Przy pustej lokalizacji w bazie przyjmujemy domyślnie Warszawę.",
+    mapNote: "Większe i ciemniejsze koła oznaczają więcej firm pasujących do filtrów. Przy pustej lokalizacji w bazie przyjmujemy domyślnie Warszawę.",
     source: "Dane z bazy Poppy Project. Szczegóły sprawdzaj bezpośrednio na stronach firm.", missing: "Twojej firmy jeszcze tu nie ma?", add: "Daj nam znać", mapCredit: "Dane mapy"
   },
   en: {
@@ -26,7 +26,7 @@ const copy = {
     companies: "Companies in the database", cities: "Cities in Poland", search: "Search companies", searchLabel: "Search the company directory", sector: "Health area", allSectors: "All health areas", location: "Location", allPlaces: "All locations", unknown: "Location not supplied", clear: "Clear filters",
     mapLabel: "Polish FemTech company map", cityButton: "Show companies in", results: "Company list", resultsRegion: "Company search results", allCompanies: "The whole directory", noResults: "No results.", noResultsBody: "Try a different health area, location, or search term.",
     website: "Visit website", newTab: "opens in a new tab", noWebsite: "Website not supplied", noLocation: "Location not supplied",
-    mapNote: "Larger, darker circles represent more companies matching the filters. Pins represent towns, not office addresses. A missing location in the directory defaults to Warsaw.",
+    mapNote: "Larger, darker circles represent more companies matching the filters. A missing location in the directory defaults to Warsaw.",
     source: "Data from the Poppy Project directory. Check details directly on company websites.", missing: "Is your company missing?", add: "Let us know", mapCredit: "Map data"
   }
 };
