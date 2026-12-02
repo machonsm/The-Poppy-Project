@@ -7,3 +7,6 @@ export const siteFeatures = {
   companyMap: true,
   homeInstagram: false
 } as const;
+
+export const reportReleaseEnabled = process.env.NEXT_PUBLIC_SITE_ENV === "staging" ||
+  process.env.NEXT_PUBLIC_SITE_ENV === "production";

@@ -73,7 +73,7 @@ html[data-poppy-intro="playing"] .pp-bloom-border { visibility: hidden; }
   .pp-cinematic .pfe-map-panel { position: sticky; top: calc(var(--header-height) + 20px); align-self: start; }
   /* Keep the staging map anchored to its workspace instead of sliding between
      the sticky top and the short grid row's bottom as the page scrolls. */
-  html[data-site-env="staging"] .pp-cinematic .pfe-map-panel { position: relative; top: auto; align-self: stretch; }
+  html[data-report-release] .pp-cinematic .pfe-map-panel { position: relative; top: auto; align-self: stretch; }
   .pp-cinematic .pfe-map { max-width: min(440px, calc(100svh - var(--header-height) - 220px)); }
   .pp-cinematic .pp-editorial-card { rotate: var(--card-turn, 0deg); translate: 0 var(--card-y, 0px); transform-origin: 50% 85%; transition: opacity .85s var(--pp-ease), transform .65s var(--pp-ease), box-shadow .3s; }
   .pp-cinematic .pp-editorial-card:hover, .pp-cinematic .pp-editorial-card:focus-visible { transform: translateY(-10px) rotate(calc(var(--card-turn, 0deg) * -1)); }

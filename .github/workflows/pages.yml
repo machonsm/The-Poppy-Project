@@ -25,6 +25,13 @@ jobs:
     permissions:
       contents: read
       pages: read
+    env:
+      NEXT_PUBLIC_SITE_ENV: production
+      CMS_INCLUDE_DRAFTS: 'false'
+      CMS_COMPANIES_SHEET_URL: ${{ vars.CMS_COMPANIES_SHEET_URL }}
+      CMS_EVENTS_SHEET_URL: ${{ vars.CMS_EVENTS_SHEET_URL }}
+      CMS_RESOURCES_SHEET_URL: ${{ vars.CMS_RESOURCES_SHEET_URL }}
+      CMS_DRIVE_FOLDER_ID: ${{ vars.CMS_DRIVE_FOLDER_ID }}
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v4
@@ -35,14 +42,20 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      - run: node --test scripts/sync-femtech.test.mjs
-      - name: Refresh Polish FemTech directory from Google Sheets
-        id: femtech_sync
-        continue-on-error: true
-        run: node scripts/sync-femtech.mjs
-      - name: Report saved directory fallback
-        if: steps.femtech_sync.outcome == 'failure'
-        run: echo "::warning::Google Sheets refresh failed. Using the committed company directory."
+      - run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs
+      - name: Import published CMS content
+        env:
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+        run: |
+          set -e
+          for setting in GOOGLE_SERVICE_ACCOUNT_JSON CMS_COMPANIES_SHEET_URL CMS_EVENTS_SHEET_URL CMS_RESOURCES_SHEET_URL; do
+            if [ -z "${!setting}" ]; then
+              echo "::error::Missing production CMS setting: $setting"
+              exit 1
+            fi
+          done
+          node scripts/sync-femtech.mjs
+          node scripts/sync-content.mjs
       - run: npm run test:substack
       - name: Refresh every published Substack article
         id: substack_sync

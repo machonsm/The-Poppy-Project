@@ -7,6 +7,7 @@ import { languageFromPath } from "@/lib/language-routes";
 import { sitePath } from "@/lib/site-path";
 import { trackDownloadClick } from "@/lib/download-analytics";
 import { gaMeasurementId, goatCounterEnabled, isStaging } from "@/lib/analytics-config";
+import { reportReleaseEnabled } from "@/lib/features";
 import { COOKIE_SETTINGS_EVENT, CONSENT_MAX_AGE, clearAnalyticsCookies, saveCookiePreferences, useCookieConsent, type CookiePreferences } from "@/lib/cookie-consent";
 import "./cookie-consent.css";
 
@@ -21,7 +22,7 @@ export function CookieConsent() {
   const modal = useRef<HTMLDialogElement>(null);
   const policyPath = privacyRoutes[language].replace(/\/$/, "");
   const onPrivacyPolicy = sitePath(pathname).replace(/\/$/, "") === sitePath(policyPath);
-  const requiresChoice = isStaging && ready && !consent.hasChoice && !onPrivacyPolicy;
+  const requiresChoice = reportReleaseEnabled && ready && !consent.hasChoice && !onPrivacyPolicy;
 
   useEffect(() => {
     const dialog = modal.current;
