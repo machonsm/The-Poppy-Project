@@ -27,7 +27,7 @@ export const reportAssets: Record<PoppyLanguage, ReportAsset> = {
     pdf: downloads.en ? reportCounterBaseUrl ? `${reportCounterBaseUrl}/download/en` : sitePath(downloads.en.path) : null,
     poster: sitePath("/femtech-in-poland-2026-cover.png"),
     filename: "FemTech-in-Poland-2026-EN.pdf",
-    width: 549,
-    height: 781,
+    width: 594,
+    height: 841,
   },
 };
