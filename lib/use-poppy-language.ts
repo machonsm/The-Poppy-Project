@@ -28,8 +28,8 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    // Debug links explicitly select which document language to test.
-    if (hasAnalyticsDebugParameter()) return;
+    // Shared report links and debug links explicitly select a document language.
+    if (window.location.hash === "#raport" || hasAnalyticsDebugParameter()) return;
     try {
       const savedLanguage = window.localStorage.getItem(languageStorageKey);
       if ((savedLanguage === "pl" || savedLanguage === "en") && savedLanguage !== language) {

@@ -166,7 +166,7 @@ export function usePoppyScroll(rootRef: RefObject<HTMLDivElement | null>) {
     // A deep link from another page can land before fonts and the pinned map
     // settle, leaving the previous section visible above the intended one.
     const initialHash = window.location.hash;
-    if (initialHash) void document.fonts.ready.then(() => {
+    if (initialHash && initialHash !== "#raport") void document.fonts.ready.then(() => {
       requestAnimationFrame(() => requestAnimationFrame(() => {
         if (disposed || window.location.hash !== initialHash) return;
         let targetId: string;

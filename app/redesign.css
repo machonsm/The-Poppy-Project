@@ -174,6 +174,10 @@ html[data-report-release] .pp-hero h1 em { font-style: italic; }
 .pp-team__linkedin:is(:hover, :focus-visible) { text-decoration: underline; }
 
 .pp-map { background: var(--poppy); color: var(--bone); overflow: hidden; --poppy-cutout: #8b1a1a; }
+/* Land directly beneath the header on a shared report link. */
+html:has(#raport:target) { scroll-behavior: auto; }
+#raport { scroll-margin-top: -24px; }
+#raport:target [data-reveal] { opacity: 1; transform: none; transition: none; }
 .pp-map__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12%; align-items: center; }
 .pp-map__copy h2 em { color: var(--linen); }
 .pp-map--report .pp-map__copy { container-type: inline-size; min-width: 0; }

@@ -20,10 +20,14 @@ export async function checkReportNavigation({ send, evaluate, navigate, until, d
         assert(await aligned(), "Report anchor moved after scrolling settled");
 
         await navigate(language === "pl" ? "/materialy/" : "/en/resources/");
+        const otherLanguage = language === "pl" ? "en" : "pl";
+        await evaluate(`localStorage.setItem('poppy-language', '${otherLanguage}')`);
         await evaluate("location.assign(new URL('../#raport', location.href).href)");
         await until(aligned, "Direct report anchor from another page exposed the previous section");
-        await delay(200);
+        await evaluate("document.fonts.ready.then(() => true)");
+        await delay(300);
         assert(await aligned(), "Report deep link moved after the page settled");
+        assert.equal(await evaluate("document.documentElement.lang"), language, "Saved language redirected the shared report link");
         console.log(`PASS: ${language} ${width}px ${motion} report button and deep link meet the header without a strip`);
       }
     }
