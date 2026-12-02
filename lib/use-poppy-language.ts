@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
+import { hasAnalyticsDebugParameter } from "@/lib/analytics-config";
 import { languageFromPath, localizedPath, localizedRoute, type PoppyLanguage } from "@/lib/language-routes";
 
 const languageStorageKey = "poppy-language";
@@ -27,6 +28,8 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
 
   useEffect(() => {
     document.documentElement.lang = language;
+    // Debug links explicitly select which document language to test.
+    if (hasAnalyticsDebugParameter()) return;
     try {
       const savedLanguage = window.localStorage.getItem(languageStorageKey);
       if ((savedLanguage === "pl" || savedLanguage === "en") && savedLanguage !== language) {
