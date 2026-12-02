@@ -27,6 +27,7 @@ jobs:
       pages: read
     env:
       NEXT_PUBLIC_SITE_ENV: production
+      NEXT_PUBLIC_REPORT_COUNTER_URL: ${{ vars.REPORT_COUNTER_URL }}
       CMS_INCLUDE_DRAFTS: 'false'
       CMS_COMPANIES_SHEET_URL: ${{ vars.CMS_COMPANIES_SHEET_URL }}
       CMS_EVENTS_SHEET_URL: ${{ vars.CMS_EVENTS_SHEET_URL }}
@@ -42,7 +43,7 @@ jobs:
         id: pages
         uses: actions/configure-pages@v5
       - run: npm ci
-      - run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs
+      - run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs scripts/report-counter.test.mjs
       - name: Import published CMS content
         env:
           GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
@@ -71,6 +72,8 @@ jobs:
           REPORT_PL_DRIVE_URL: https://drive.google.com/file/d/12oRJbdqfMmnETvNB0D3V47VwwoV4cckK/view
           REPORT_EN_DRIVE_URL: https://drive.google.com/file/d/1Dy7UP44bd7PO_90CeJNs99Lm2M8MLB5d/view
         run: node scripts/sync-report.mjs
+      - name: Check optional production report counter
+        run: node scripts/check-report-counter.mjs
       - name: Build the static site
         env:
           PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}

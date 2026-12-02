@@ -8,6 +8,7 @@ import { createCounter } from '../cloudflare/report-counter/worker.mjs';
 import { checkReportCounter } from './check-report-counter.mjs';
 
 const origin = 'https://poppy-report-counter-staging.joinpoppypl.workers.dev';
+const productionOrigin = 'https://poppy-report-counter.joinpoppypl.workers.dev';
 const report = 'polish-femtech-report-2026';
 const secret = 'test-only-secret-'.repeat(3);
 const pdf = Buffer.from('%PDF-1.7\nCounter test\n%%EOF');
@@ -29,8 +30,9 @@ async function fixture(run) {
   const requests = [];
   const requestSource = async (url, options = {}) => {
     requests.push({ url, options });
+    const source = env.REPORT_COUNTER_ENV === 'production' ? 'https://joinpoppy.pl' : 'https://machonsm.github.io/poppy-staging';
+    assert(url.startsWith(source + '/report-downloads/'));
     if (url.endsWith('manifest.json')) return Response.json(manifest);
-    assert(url.startsWith('https://machonsm.github.io/poppy-staging/report-downloads/'));
     const range = options.headers?.Range;
     const headers = { 'Content-Type': 'application/pdf', 'Content-Length': String(range ? 5 : pdf.length) };
     if (range) headers['Content-Range'] = `bytes 0-4/${pdf.length}`;
@@ -151,7 +153,7 @@ test('Readiness checks database schema, protected statistics and both approved s
   });
 });
 
-test('The build cannot activate Hello World, a broken counter, production configuration or an unapproved origin', async () => {
+test('The build rejects Hello World, a broken counter and origins from another environment', async () => {
   const env = { NEXT_PUBLIC_SITE_ENV: 'staging', NEXT_PUBLIC_REPORT_COUNTER_URL: origin };
   await fixture(async ({ call }) => {
     await checkReportCounter({ env, request: async () => call('/health') });
@@ -160,15 +162,37 @@ test('The build cannot activate Hello World, a broken counter, production config
   });
 });
 
-test('Frontend counter configuration is strictly staging-only and rejects URL credentials, query strings and paths', async () => {
+test('Production readiness verifies both attachments without counting them', async () => {
+  await fixture(async ({ env, worker, requests, database }) => {
+    env.REPORT_COUNTER_ENV = 'production';
+    const settings = { NEXT_PUBLIC_SITE_ENV: 'production', NEXT_PUBLIC_REPORT_COUNTER_URL: productionOrigin };
+    const request = (url, options) => worker.fetch(new Request(url, options), env);
+    await checkReportCounter({ env: settings, request });
+    assert.deepEqual(requests.filter(item => item.options.method === 'HEAD').map(item => item.url).sort(), [
+      'https://joinpoppy.pl' + manifest.downloads.en.path,
+      'https://joinpoppy.pl' + manifest.downloads.pl.path,
+    ]);
+    assert.equal(database.prepare('SELECT COUNT(*) AS n FROM report_download_counts').get().n, 0);
+    await assert.rejects(checkReportCounter({ env: settings, request: (url, options) => options.method === 'HEAD'
+      ? new Response(null, { status: 302, headers: { Location: 'https://drive.google.com/' } })
+      : request(url, options) }), /direct PDF download/);
+    const response = await request(productionOrigin + '/download/en');
+    assert.equal(response.headers.get('X-Poppy-Counter'), 'counted');
+    assert.equal(database.prepare('SELECT downloads FROM report_download_counts WHERE language = ?').get('en').downloads, 1);
+  });
+});
+
+test('Frontend counter configuration selects the matching environment and rejects URL credentials, query strings and paths', async () => {
   const code = ts.transpileModule(await readFile('lib/report-counter-config.ts', 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
-  const evaluate = (staging, configured) => {
+  const evaluate = (environment, configured) => {
     const evaluated = { exports: {} };
-    new Function('require', 'process', 'module', 'exports', code)(() => ({ isStaging: staging }), { env: { NEXT_PUBLIC_REPORT_COUNTER_URL: configured } }, evaluated, evaluated.exports);
+    new Function('process', 'module', 'exports', code)({ env: { NEXT_PUBLIC_SITE_ENV: environment, NEXT_PUBLIC_REPORT_COUNTER_URL: configured } }, evaluated, evaluated.exports);
     return evaluated.exports.reportCounterBaseUrl;
   };
-  assert.equal(evaluate(true, origin + '/'), origin);
-  assert.equal(evaluate(true, ''), null);
-  assert.equal(evaluate(false, origin), null);
-  for (const url of [origin + '/download/pl', origin + '?token=bad', origin.replace('https:', 'http:'), origin.replace('https://', 'https://user:pass@')]) assert.throws(() => evaluate(true, url));
+  assert.equal(evaluate('staging', origin + '/'), origin);
+  assert.equal(evaluate('production', productionOrigin), productionOrigin);
+  assert.equal(evaluate('production', ''), null);
+  assert.equal(evaluate(undefined, origin), null);
+  assert.throws(() => evaluate('production', origin));
+  for (const url of [origin + '/download/pl', origin + '?token=bad', origin.replace('https:', 'http:'), origin.replace('https://', 'https://user:pass@')]) assert.throws(() => evaluate('staging', url));
 });

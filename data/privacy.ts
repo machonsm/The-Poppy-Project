@@ -1,7 +1,9 @@
 import { reportCounterBaseUrl } from "@/lib/report-counter-config";
 
 /** Keep the public policy, notices and browser consent record on the same version. */
-export const PRIVACY_VERSION = reportCounterBaseUrl ? "2026-11-30.2" : "2026-11-30.1";
+export const PRIVACY_VERSION = reportCounterBaseUrl
+  ? process.env.NEXT_PUBLIC_SITE_ENV === "production" ? "2026-12-02.1" : "2026-11-30.2"
+  : "2026-11-30.1";
 export const PRIVACY_CONTROLLER = "Sandra Machoń";
 export const PRIVACY_EMAIL = "joinpoppypl@gmail.com";
 export const CONSENT_STORAGE_KEY = "poppy-cookie-consent-v3";
