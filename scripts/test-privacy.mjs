@@ -10,6 +10,8 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 
 const exportRoot = path.resolve(fileURLToPath(new URL("../out/", import.meta.url)));
+const testBasePath = process.env.POPPY_TEST_BASE_PATH || "";
+const missingRequests = [];
 const browserPath = process.env.PRIVACY_TEST_BROWSER || [
   "C:/Program Files/Google/Chrome/Application/chrome.exe",
   "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
@@ -19,13 +21,27 @@ assert(existsSync(path.join(exportRoot, "polityka-prywatnosci/index.html")), "Ru
 const profile = await mkdtemp(path.join(tmpdir(), "poppy-privacy-"));
 const server = http.createServer(async (request, response) => {
   try {
-    const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
+    const requestUrl = new URL(request.url, "http://localhost");
+    let pathname = decodeURIComponent(requestUrl.pathname);
+    if (testBasePath) {
+      if (pathname === testBasePath) {
+        response.writeHead(308, { Location: testBasePath + "/" + requestUrl.search });
+        response.end(); return;
+      }
+      if (!pathname.startsWith(testBasePath + "/")) throw new Error("Missing site base path");
+      pathname = pathname.slice(testBasePath.length);
+    }
+    // Match GitHub Pages' directory redirects, including router fallbacks.
+    if (!pathname.endsWith("/") && !path.extname(pathname)) {
+      response.writeHead(308, { Location: testBasePath + pathname + "/" + requestUrl.search });
+      response.end(); return;
+    }
     const filename = path.resolve(exportRoot, `.${pathname.endsWith("/") ? pathname + "index.html" : pathname}`);
     if (!filename.startsWith(exportRoot + path.sep)) throw new Error("Invalid path");
     const types = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".woff2": "font/woff2", ".svg": "image/svg+xml" };
     response.setHeader("Content-Type", types[path.extname(filename)] || "application/octet-stream");
     response.end(await readFile(filename));
-  } catch { response.writeHead(404); response.end(); }
+  } catch { missingRequests.push(request.url); response.writeHead(404); response.end(); }
 });
 await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
 const origin = `http://127.0.0.1:${server.address().port}`;
@@ -64,6 +80,21 @@ try {
     } else if (message.method === "Fetch.requestPaused") {
       const { requestId, request } = message.params;
       if (request.url.startsWith(origin + "/")) send("Fetch.continueRequest", { requestId }).catch(() => {});
+      else if (new URL(request.url).origin === "https://poppy-report-counter-staging.joinpoppypl.workers.dev" && /^\/download\/(pl|en)$/.test(new URL(request.url).pathname)) {
+        external.push(request.url);
+        if (process.env.POPPY_TEST_REAL_REPORT_COUNTER === "1") send("Fetch.continueRequest", { requestId }).catch(() => {});
+        else void (async () => {
+          const language = new URL(request.url).pathname.split("/").pop();
+          const manifest = JSON.parse(await readFile(path.join(exportRoot, "report-downloads/manifest.json"), "utf8"));
+          const bytes = await readFile(path.join(exportRoot, manifest.downloads[language].path.slice(1)));
+          const filename = language === "pl" ? "FemTech-w-Polsce-2026-PL.pdf" : "FemTech-in-Poland-2026-EN.pdf";
+          await send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [
+            { name: "Content-Type", value: "application/pdf" },
+            { name: "Content-Disposition", value: `attachment; filename="${filename}"` },
+            { name: "Cache-Control", value: "no-store" },
+          ], body: bytes.toString("base64") });
+        })().catch(() => send("Fetch.failRequest", { requestId, errorReason: "Failed" }).catch(() => {}));
+      }
       else {
         external.push(request.url);
         send("Fetch.fulfillRequest", { requestId, responseCode: 200, responseHeaders: [{ name: "Content-Type", value: "application/javascript" }], body: "" }).catch(() => {});
@@ -78,15 +109,39 @@ try {
     return result.result.value;
   };
   const navigate = async pathname => {
-    await send("Page.navigate", { url: origin + pathname });
-    await until(() => evaluate(`location.pathname === ${JSON.stringify(pathname)} && document.readyState === 'complete' && !!document.querySelector('.poppy-cookie-settings')`), "Page did not load");
+    await send("Page.navigate", { url: origin + testBasePath + pathname });
+    await until(() => evaluate(`location.pathname === ${JSON.stringify(testBasePath + pathname)} && document.readyState === 'complete' && !!document.querySelector('.poppy-cookie-settings')`), "Page did not load");
     await delay(300);
   };
   const banner = () => evaluate("!!document.querySelector('.poppy-cookie')");
   const analyticsRequests = () => external.filter(url => /googletagmanager|google-analytics|goatcounter|gc\.zgo\.at/.test(url));
   const spotifyRequests = () => external.filter(url => /(?:^https?:\/\/)(?:[^/]+\.)?spotify\.com\//.test(url));
 
-  if (process.env.POPPY_TEST_SCENARIO === "events") {
+  if (process.env.POPPY_TEST_SCENARIO === "languages") {
+    const { checkLanguages } = await import("./language-checks.mjs");
+    await checkLanguages({ send, evaluate, navigate, until, delay, basePath: testBasePath });
+  } else if (process.env.POPPY_TEST_SCENARIO === "staging-analytics") {
+    const { checkStagingAnalytics } = await import("./staging-checks.mjs");
+    await checkStagingAnalytics({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "staging") {
+    const { checkStaging } = await import("./staging-checks.mjs");
+    await checkStaging({ evaluate, navigate, until, delay, missingRequests });
+  } else if (process.env.POPPY_TEST_SCENARIO === "downloads") {
+    const { checkDownloads } = await import("./download-checks.mjs");
+    await checkDownloads({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "report-navigation") {
+    const { checkReportNavigation } = await import("./map-checks.mjs");
+    await checkReportNavigation({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "report-downloads") {
+    const { checkReportDownloads } = await import("./report-download-checks.mjs");
+    await checkReportDownloads({ send, evaluate, navigate, until, socket });
+  } else if (process.env.POPPY_TEST_SCENARIO === "map-scroll") {
+    const { checkMapScrollStability } = await import("./map-scroll-checks.mjs");
+    await checkMapScrollStability({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "map") {
+    const { checkCompanyMap } = await import("./map-checks.mjs");
+    await checkCompanyMap({ send, evaluate, navigate, until, delay });
+  } else if (process.env.POPPY_TEST_SCENARIO === "events") {
     const { checkEventsScrolling } = await import("./events-scroll-checks.mjs");
     await checkEventsScrolling({ send, evaluate, navigate, until, delay });
   } else {
@@ -95,7 +150,7 @@ try {
   assert.equal(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length"), 0, "Spotify loaded before a cookie choice");
   assert.equal(spotifyRequests().length, 0, "Spotify requested before consent");
   assert.equal(analyticsRequests().length, 0, "Our analytics requested before consent");
-  await evaluate("localStorage.setItem('poppy-cookie-consent-v3', JSON.stringify({version:'2026-11-06',at:Date.now(),analytics:false,external:true}))");
+  await evaluate("localStorage.setItem('poppy-cookie-consent-v3', JSON.stringify({version:'2026-11-06.1',at:Date.now(),analytics:false,external:true}))");
   await navigate("/podcast/");
   await until(banner, "Previous notice version did not require a new choice");
   assert.equal(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length"), 0, "Old newsletter-only consent enabled Spotify");
@@ -117,7 +172,8 @@ try {
   await evaluate("document.querySelector('.poppy-cookie-settings').click()");
   await until(banner, "Settings did not reopen");
   await evaluate("Array.from(document.querySelectorAll('.poppy-cookie button')).find(b => b.textContent.includes('Akceptuj')).click()");
-  await until(async () => analyticsRequests().length === 2, "Analytics scripts were not activated after acceptance");
+  const expectedAnalyticsScripts = await evaluate("!!document.querySelector('.pp-staging-notice')") ? 1 : 2;
+  await until(async () => analyticsRequests().length === expectedAnalyticsScripts, "Analytics scripts were not activated after acceptance");
   assert(await evaluate("document.querySelectorAll('iframe[src*=\"open.spotify.com\"]').length > 0"), "Spotify is missing after acceptance");
   const commands = await evaluate("window.dataLayer.map(command => Array.from(command))");
   assert(commands.some(command => command[0] === "consent" && command[2]?.ad_storage === "denied"));
@@ -167,7 +223,7 @@ try {
 
   await navigate("/en/privacy-policy/");
   assert(await evaluate("document.querySelector('h1').textContent.includes('Privacy and cookie policy')"));
-  assert(await evaluate("!!document.querySelector('footer a[href=\"/en/privacy-policy/\"]')"));
+  assert(await evaluate(`!!document.querySelector(${JSON.stringify(`footer a[href="${testBasePath}/en/privacy-policy/"]`)})`));
   await evaluate("document.querySelector('.poppy-cookie-settings').click()");
   await until(() => evaluate("Array.from(document.querySelectorAll('.poppy-cookie button')).some(b => b.textContent.includes('Reject'))"), "English cookie settings missing");
   await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
@@ -188,7 +244,7 @@ try {
 
   await navigate("/");
   assert(await evaluate("!!document.querySelector('#zglos-firme a[href*=\"polityka-prywatnosci\"]') && !document.querySelector('#zglos-firme input[name=\"consent\"]')"));
-  assert(await evaluate("!!document.querySelector('input[name=\"privacy_notice_version\"][value=\"2026-11-06.1\"]')"));
+  assert(await evaluate("document.querySelector('input[name=\"privacy_notice_version\"]')?.value === JSON.parse(localStorage.getItem('poppy-cookie-consent-v3')).version"), "Form notice and current consent policy version differ");
   assert.equal(await evaluate("document.querySelectorAll('[data-supascribe-embed-id], script[src*=\"js.supascribe.com\"]').length"), 0, "Newsletter embed loaded despite remembered refusal");
   console.log("PASS: company notice/version and newsletter privacy gate");
   }

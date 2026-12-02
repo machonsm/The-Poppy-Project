@@ -9,7 +9,10 @@
     "lint": "eslint . --max-warnings=0",
     "typecheck": "tsc --noEmit",
     "sync:substack": "node scripts/sync-substack.mjs",
-    "test:substack": "node --test scripts/sync-substack.test.mjs"
+    "test:substack": "node --test scripts/sync-substack.test.mjs",
+    "sync:content": "node scripts/sync-content.mjs",
+    "export:cms": "node scripts/export-cms-templates.mjs",
+    "test:content": "node --test scripts/sync-content.test.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.3.24",
@@ -26,7 +29,9 @@
     "autoprefixer": "^10.4.19",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.1",
+    "google-auth-library": "^11.3.4",
     "postcss": "^8.4.39",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.4",
     "typescript": "^5.5.3"
   }

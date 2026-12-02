@@ -45,6 +45,10 @@ export function useCookieConsent() {
   }, [raw]);
 }
 
+export function hasAnalyticsConsent() {
+  return typeof window !== "undefined" && parseRecord(snapshot())?.analytics === true;
+}
+
 export function openCookieSettings() {
   window.dispatchEvent(new Event(COOKIE_SETTINGS_EVENT));
 }

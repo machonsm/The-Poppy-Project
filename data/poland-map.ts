@@ -146,6 +146,30 @@ export const polandCities: readonly PolandCity[] = [
     "latitude": 51.4165522214408,
     "longitude": 21.9693946838379,
     "geonamesId": 760924
+  },
+  {
+    "id": "wtelno",
+    "name": {
+      "pl": "Wtelno",
+      "en": "Wtelno"
+    },
+    "x": 234.16,
+    "y": 195.22,
+    "latitude": 53.24114,
+    "longitude": 17.9001,
+    "geonamesId": 3081290
+  },
+  {
+    "id": "ploty",
+    "name": {
+      "pl": "Płoty",
+      "en": "Płoty"
+    },
+    "x": 107.64,
+    "y": 293.7,
+    "latitude": 51.98573,
+    "longitude": 15.41365,
+    "geonamesId": 3088789
   }
 ];
 

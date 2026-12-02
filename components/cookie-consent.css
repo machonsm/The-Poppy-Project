@@ -22,3 +22,19 @@
 .poppy-cookie__categories small { display: block; font-size: .8rem; }
 .poppy-cookie__actions .poppy-cookie__settings { background: transparent; color: #752722; }
 @media (max-width: 700px) { .poppy-cookie { inset: auto 10px 10px; display: block; padding: 16px; max-height: 80vh; overflow-y: auto; } .poppy-cookie__actions { margin-top: 14px; } }
+
+html:has(.poppy-cookie-modal:modal) { overflow: hidden; overscroll-behavior: none; }
+.poppy-cookie-modal {
+  width: min(660px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #fdfbf7;
+}
+.poppy-cookie-modal::backdrop { background: rgb(26 10 10 / .5); }
+.poppy-cookie-modal .poppy-cookie { position: static; display: block; max-height: none; overflow: visible; }
+.poppy-cookie-modal .poppy-cookie__actions { margin-top: 16px; }

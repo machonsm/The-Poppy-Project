@@ -28,8 +28,14 @@ export function languageHome(language: PoppyLanguage) {
   return sitePath(language === "en" ? "/en/" : "/");
 }
 
-export function localizedPath(pathname: string, language: PoppyLanguage) {
+// Next's router adds basePath itself; give it an unprefixed route.
+export function localizedRoute(pathname: string, language: PoppyLanguage) {
   const normalized = normalizePath(pathname);
   const route = localizedRoutes.find(item => item.pl === normalized || item.en === normalized);
-  return sitePath(route?.[language] ?? (language === "en" ? "/en/" : "/"));
+  return route?.[language] ?? (language === "en" ? "/en/" : "/");
+}
+
+// Native hrefs need the deployment prefix included explicitly.
+export function localizedPath(pathname: string, language: PoppyLanguage) {
+  return sitePath(localizedRoute(pathname, language));
 }

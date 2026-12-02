@@ -1,0 +1,87 @@
+name: Publish Poppy staging
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+  schedule:
+    - cron: '45 6 * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: poppy-staging-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    # This workflow cannot deploy from the live website repository.
+    if: github.repository == 'machonsm/poppy-staging' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      pages: read
+    env:
+      NEXT_PUBLIC_SITE_ENV: staging
+      NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ vars.STAGING_GA_MEASUREMENT_ID || secrets.STAGING_GA_MEASUREMENT_ID }}
+      NEXT_PUBLIC_REPORT_COUNTER_URL: ${{ vars.STAGING_REPORT_COUNTER_URL }}
+      NEXT_PUBLIC_SITE_URL: https://machonsm.github.io/poppy-staging
+      CMS_COMPANIES_SHEET_URL: ${{ secrets.STAGING_COMPANIES_SHEET_URL }}
+      CMS_EVENTS_SHEET_URL: ${{ secrets.STAGING_EVENTS_SHEET_URL }}
+      CMS_RESOURCES_SHEET_URL: ${{ secrets.STAGING_RESOURCES_SHEET_URL }}
+      CMS_DRIVE_FOLDER_ID: ${{ secrets.STAGING_DRIVE_FOLDER_ID }}
+      GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.STAGING_GOOGLE_SERVICE_ACCOUNT_JSON }}
+      REPORT_PL_DRIVE_URL: ${{ secrets.STAGING_REPORT_PL_DRIVE_URL }}
+      REPORT_EN_DRIVE_URL: ${{ secrets.STAGING_REPORT_EN_DRIVE_URL }}
+      CMS_INCLUDE_DRAFTS: 'true'
+      # Save source links before credentials are ready without breaking the
+      # preview's scheduled builds. Enable explicitly after sharing/access setup.
+      CMS_SYNC_ENABLED: ${{ vars.STAGING_CMS_ENABLED || 'false' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Configure staging Pages
+        id: pages
+        uses: actions/configure-pages@v5
+      - run: npm ci
+      - name: Test content imports
+        run: node --test scripts/sync-femtech.test.mjs scripts/sync-content.test.mjs scripts/sync-report.test.mjs scripts/report-counter.test.mjs
+      - name: Import test companies
+        if: env.CMS_SYNC_ENABLED == 'true'
+        run: node scripts/sync-femtech.mjs
+      - name: Import test events, resources and covers
+        if: env.CMS_SYNC_ENABLED == 'true'
+        run: node scripts/sync-content.mjs
+      - name: Import report PDFs from Google Drive
+        run: node scripts/sync-report.mjs
+      - name: Check optional staging report counter
+        run: node scripts/check-report-counter.mjs
+      - name: Build preview
+        env:
+          PAGES_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.pages.outputs.base_path }}
+        run: npm run build
+      - run: touch out/.nojekyll
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish staging only
+        id: publish
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,8 @@
+// The public measurement ID is configuration, never a credential. A staging
+// build must not fall back to production counters if its test ID is missing.
+export const isStaging = process.env.NEXT_PUBLIC_SITE_ENV === "staging";
+const configuredId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim();
+export const gaMeasurementId = configuredId && /^G-[A-Z0-9]+$/.test(configuredId) && !(isStaging && configuredId === "G-ECRT7MG1R3")
+  ? configuredId
+  : isStaging ? null : "G-ECRT7MG1R3";
+export const goatCounterEnabled = !isStaging;

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-export const SITE_URL = "https://joinpoppy.pl";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://joinpoppy.pl";
 export const SITE_NAME = "Poppy Project";
 export const HOME_TITLE = "FemTech w Polsce i innowacje w zdrowiu kobiet | Poppy Project";
 export const HOME_DESCRIPTION = "Poppy Project to polska platforma FemTech i innowacji w zdrowiu kobiet. Odkrywaj firmy, wydarzenia, raporty, artykuły i podcasty z Polski i ze świata.";

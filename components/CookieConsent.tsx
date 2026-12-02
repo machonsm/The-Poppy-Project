@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { CONSENT_STORAGE_KEY, PRIVACY_CONTROLLER, privacyRoutes } from "@/data/privacy";
 import { languageFromPath } from "@/lib/language-routes";
 import { sitePath } from "@/lib/site-path";
+import { trackDownloadClick } from "@/lib/download-analytics";
+import { gaMeasurementId, goatCounterEnabled, isStaging } from "@/lib/analytics-config";
+import { reportReleaseEnabled } from "@/lib/features";
 import { COOKIE_SETTINGS_EVENT, CONSENT_MAX_AGE, clearAnalyticsCookies, saveCookiePreferences, useCookieConsent, type CookiePreferences } from "@/lib/cookie-consent";
 import "./cookie-consent.css";
 
@@ -16,9 +19,30 @@ export function CookieConsent() {
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<CookiePreferences>({ analytics: false, external: false });
   const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
+  const modal = useRef<HTMLDialogElement>(null);
+  const policyPath = privacyRoutes[language].replace(/\/$/, "");
+  const onPrivacyPolicy = sitePath(pathname).replace(/\/$/, "") === sitePath(policyPath);
+  const requiresChoice = reportReleaseEnabled && ready && !consent.hasChoice && !onPrivacyPolicy;
 
   useEffect(() => {
-    if (!consent.analytics) return;
+    const dialog = modal.current;
+    if (!requiresChoice || !dialog) return;
+    const keepOpen = (event: Event) => event.preventDefault();
+    dialog.addEventListener("cancel", keepOpen);
+    dialog.showModal();
+    return () => {
+      dialog.removeEventListener("cancel", keepOpen);
+      dialog.close();
+    };
+  }, [requiresChoice]);
+
+  useEffect(() => {
+    document.addEventListener("click", trackDownloadClick);
+    return () => document.removeEventListener("click", trackDownloadClick);
+  }, []);
+
+  useEffect(() => {
+    if (!consent.analytics || !gaMeasurementId) return;
     const w = window as Window & { dataLayer?: unknown[]; gtag?: (...args: unknown[]) => void };
     if (!w.gtag) {
       w.dataLayer = w.dataLayer || [];
@@ -27,18 +51,20 @@ export function CookieConsent() {
       w.gtag("consent", "default", { analytics_storage: "denied", ad_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" });
       w.gtag("consent", "update", { analytics_storage: "granted" });
       w.gtag("js", new Date());
-      w.gtag("config", "G-ECRT7MG1R3", { send_page_view: false, cookie_expires: CONSENT_MAX_AGE / 1000, cookie_update: false, allow_google_signals: false, allow_ad_personalization_signals: false });
+      w.gtag("config", gaMeasurementId, { send_page_view: false, cookie_expires: CONSENT_MAX_AGE / 1000, cookie_update: false, allow_google_signals: false, allow_ad_personalization_signals: false, ...(isStaging ? { debug_mode: true } : {}) });
       const script = document.createElement("script");
       script.async = true;
-      script.src = "https://www.googletagmanager.com/gtag/js?id=G-ECRT7MG1R3";
+      script.src = `https://www.googletagmanager.com/gtag/js?id=${gaMeasurementId}`;
       document.head.appendChild(script);
-      const goat = document.createElement("script");
-      goat.async = true;
-      goat.src = "https://gc.zgo.at/count.js";
-      goat.dataset.goatcounter = "https://poppyproject.goatcounter.com/count";
-      document.body.appendChild(goat);
+      if (goatCounterEnabled) {
+        const goat = document.createElement("script");
+        goat.async = true;
+        goat.src = "https://gc.zgo.at/count.js";
+        goat.dataset.goatcounter = "https://poppyproject.goatcounter.com/count";
+        document.body.appendChild(goat);
+      }
     }
-    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title });
+    w.gtag("event", "page_view", { page_path: pathname, page_location: `${location.origin}${pathname}`, page_title: document.title, ...(isStaging ? { debug_mode: true } : {}) });
   }, [consent.analytics, pathname]);
 
   useEffect(() => {
@@ -62,11 +88,12 @@ export function CookieConsent() {
   function save(next: CookiePreferences) { setSettingsOpen(false); saveCookiePreferences(next); }
   if (!ready || (consent.hasChoice && !settingsOpen)) return null;
 
-  return <section className="poppy-cookie" role="region" aria-label={en ? "Privacy settings" : "Ustawienia prywatności"}>
+  const banner = <section className="poppy-cookie" role={requiresChoice ? undefined : "region"} aria-label={requiresChoice ? undefined : en ? "Privacy settings" : "Ustawienia prywatności"}>
     <div className="poppy-cookie__content">
-      <h2>{en ? "Your privacy, your choice" : "Twoja prywatność, Twój wybór"}</h2>
+      <h2 id="poppy-cookie-title">{en ? "Your privacy, your choice" : "Twoja prywatność, Twój wybór"}</h2>
       <p>{en ? "We use optional analytics (Google Analytics and GoatCounter) and external content (the Spotify player and Supascribe signup form for our Substack newsletter). These providers may receive visit data and use cookies. Accept all or choose each category in settings. Essential storage remembers your language and choices." : "Korzystamy z opcjonalnej analityki (Google Analytics i GoatCounter) oraz treści zewnętrznych (odtwarzacz Spotify i formularz Supascribe do newslettera na Substacku). Dostawcy mogą otrzymywać dane o wizycie i używać cookies. Zaakceptuj wszystko lub wybierz kategorie w ustawieniach. Niezbędna pamięć zapamiętuje język i Twoją decyzję."}</p>
       <p>{en ? "Controller: " : "Administrator: "}{PRIVACY_CONTROLLER} (Poppy Project). {en ? "We remember your choice for 180 days. You can change it in the footer. " : "Wybór pamiętamy przez 180 dni. Zmienisz go w stopce. "}<a href={sitePath(privacyRoutes[language])}>{en ? "Privacy and cookie policy" : "Polityka prywatności i cookies"}</a>.</p>
+      {requiresChoice && <p>{en ? "You can browse and download the report after accepting or rejecting optional cookies." : "Możesz przeglądać stronę i pobrać raport po zaakceptowaniu lub odrzuceniu opcjonalnych cookies."}</p>}
       {settingsOpen && <fieldset className="poppy-cookie__categories"><legend>{en ? "Choose optional categories" : "Wybierz opcjonalne kategorie"}</legend>
         <label><input type="checkbox" name="cookie-analytics" checked={draft.analytics} onChange={event => setDraft(previous => ({ ...previous, analytics: event.target.checked }))} /><span><strong>{en ? "Analytics" : "Analityka"}</strong><small>Google Analytics · GoatCounter</small></span></label>
         <label><input type="checkbox" name="cookie-external" checked={draft.external} onChange={event => setDraft(previous => ({ ...previous, external: event.target.checked }))} /><span><strong>{en ? "External content" : "Treści zewnętrzne"}</strong><small>Spotify · Supascribe / Substack</small></span></label>
@@ -78,4 +105,19 @@ export function CookieConsent() {
       {settingsOpen ? <button type="button" onClick={() => save(draft)}>{en ? "Save preferences" : "Zapisz wybór"}</button> : <button className="poppy-cookie__settings" type="button" onClick={() => { setDraft({ analytics: consent.analytics, external: consent.external }); setSettingsOpen(true); }}>{en ? "Settings" : "Ustawienia"}</button>}
     </div>
   </section>;
+
+  return requiresChoice ? (
+    <dialog
+      className="poppy-cookie-modal"
+      ref={modal}
+      aria-labelledby="poppy-cookie-title"
+      closedby="none"
+      data-lenis-prevent
+      onKeyDown={event => {
+        if (event.key === "Escape") event.preventDefault();
+      }}
+    >
+      {banner}
+    </dialog>
+  ) : banner;
 }

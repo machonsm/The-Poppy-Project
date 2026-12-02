@@ -9,9 +9,12 @@ import "./editorial-motion.css";
 import "@/components/ui/fluid-button.css";
 import { sitePath } from "@/lib/site-path";
 import { links } from "@/data/links";
+import { gaMeasurementId, isStaging } from "@/lib/analytics-config";
+import { reportReleaseEnabled } from "@/lib/features";
 import { HOME_DESCRIPTION, HOME_TITLE, SITE_NAME, SITE_URL, SOCIAL_IMAGE, jsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
+  ...(isStaging ? { robots: { index: false, follow: false } } : {}),
   metadataBase: new URL(SITE_URL),
   title: {
     default: HOME_TITLE,
@@ -100,13 +103,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pl" suppressHydrationWarning>
+    <html lang="pl" data-site-env={isStaging ? "staging" : undefined} data-report-release={reportReleaseEnabled ? "" : undefined} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionPreferenceScript }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(organizationSchema) }} />
       </head>
       <body>
         {children}
+        {isStaging && <aside className="pp-staging-notice">Wersja testowa / Test website · {gaMeasurementId ? "Test Analytics configured" : "Analytics disabled"}</aside>}
         <CookieConsent />
       </body>
     </html>
