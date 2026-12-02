@@ -38,7 +38,7 @@ async function authorized(request, secret) {
 }
 
 async function loadManifest(requestSource, manifestUrl) {
-  const response = await requestSource(manifestUrl, { redirect: 'error', signal: AbortSignal.timeout(10000) });
+  const response = await requestSource(manifestUrl, { redirect: 'manual', signal: AbortSignal.timeout(10000) });
   if (!response.ok) throw new Error('Report source unavailable');
   const value = await response.json();
   if (value.report_id !== REPORT) throw new Error('Unexpected report');
@@ -104,7 +104,7 @@ export function createCounter({ requestSource = fetch, now = () => new Date() } 
         const range = request.headers.get('Range');
         if (range) upstreamHeaders.Range = range;
         const upstream = await requestSource(new URL(file.path.slice(1), new URL('../', manifestUrl)).href, {
-          method: request.method, headers: upstreamHeaders, redirect: 'error', signal: AbortSignal.timeout(30000),
+          method: request.method, headers: upstreamHeaders, redirect: 'manual', signal: AbortSignal.timeout(30000),
         });
         if (![200, 206].includes(upstream.status)) return json({ error: 'PDF temporarily unavailable' }, 502);
         const mime = upstream.headers.get('Content-Type')?.split(';')[0].toLowerCase();

@@ -86,6 +86,7 @@ test('Only Range is forwarded upstream; PDF filenames are correct and no user-id
     } });
     assert.match(response.headers.get('Content-Disposition'), /FemTech-w-Polsce-2026-PL.pdf/);
     assert.deepEqual(requests.at(-1).options.headers, {});
+    assert(requests.every(({ options }) => options.redirect === 'manual'));
     const english = await call('/download/en');
     assert.match(english.headers.get('Content-Disposition'), /FemTech-in-Poland-2026-EN.pdf/);
     assert(!JSON.stringify(requests).includes('private'));
@@ -95,6 +96,8 @@ test('Only Range is forwarded upstream; PDF filenames are correct and no user-id
 test('Invalid manifests and unsuccessful or non-PDF upstream responses cannot be counted or used as an open proxy', async () => {
   await fixture(async ({ env, database }) => {
     for (const requestSource of [
+      async () => Response.redirect('https://example.com/manifest.json'),
+      async url => url.endsWith('manifest.json') ? Response.json(manifest) : Response.redirect('https://example.com/file.pdf'),
       async () => Response.json({ report_id: 'other-report' }),
       async () => Response.json({ ...manifest, downloads: { ...manifest.downloads, pl: { ...manifest.downloads.pl, path: 'https://evil.example/file.pdf' } } }),
       async url => url.endsWith('manifest.json') ? Response.json(manifest) : new Response('not found', { status: 404 }),
