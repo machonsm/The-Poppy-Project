@@ -28,6 +28,13 @@ export async function checkReportNavigation({ send, evaluate, navigate, until, d
         await delay(300);
         assert(await aligned(), "Report deep link moved after the page settled");
         assert.equal(await evaluate("document.documentElement.lang"), language, "Saved language redirected the shared report link");
+        assert.equal(await evaluate("location.hash"), "#raport");
+        await evaluate("document.querySelector('#raport a[hreflang]').click()");
+        await until(async () => await aligned() && await evaluate(`document.documentElement.lang === '${otherLanguage}' && location.hash === '#raport'`), "Report translation link opened the wrong language");
+        await delay(300);
+        assert(await aligned(), "Translated report moved after the page settled");
+        assert.equal(await evaluate("document.documentElement.lang"), otherLanguage);
+        assert.equal(await evaluate("localStorage.getItem('poppy-language')"), otherLanguage);
         console.log(`PASS: ${language} ${width}px ${motion} report button and deep link meet the header without a strip`);
       }
     }

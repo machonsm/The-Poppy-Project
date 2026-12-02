@@ -13,6 +13,7 @@ export async function checkLanguages({ send, evaluate, navigate, until, delay, b
     await delay(300);
   };
   await navigate('/');
+  await evaluate("document.querySelector('.poppy-cookie button')?.click()");
   for (const [polish, english] of routes) {
     await evaluate("localStorage.removeItem('poppy-language')");
     await navigate(polish);
@@ -45,4 +46,12 @@ export async function checkLanguages({ send, evaluate, navigate, until, delay, b
   await send('Input.dispatchKeyEvent',{type:'keyUp',key:'End',code:'End'});
   await ready('/en/','en');
   console.log('PASS: saved-language redirect, query/hash preservation and keyboard language selection');
+
+  // A shared homepage link can arrive without its fragment from another app.
+  await navigate('/');
+  await ready('/', 'pl');
+  assert.equal(await evaluate("localStorage.getItem('poppy-language')"), 'pl');
+  await navigate('/en/');
+  await ready('/en/', 'en');
+  assert.equal(await evaluate("localStorage.getItem('poppy-language')"), 'en');
 }

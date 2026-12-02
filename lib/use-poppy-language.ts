@@ -4,6 +4,7 @@ import { useCallback, useEffect, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import { hasAnalyticsDebugParameter } from "@/lib/analytics-config";
 import { languageFromPath, localizedPath, localizedRoute, type PoppyLanguage } from "@/lib/language-routes";
+import { isSiteHome } from "@/lib/site-path";
 
 const languageStorageKey = "poppy-language";
 
@@ -28,8 +29,13 @@ export function usePoppyLanguage(initialLanguage: PoppyLanguage = "pl") {
 
   useEffect(() => {
     document.documentElement.lang = language;
-    // Shared report links and debug links explicitly select a document language.
-    if (window.location.hash === "#raport" || hasAnalyticsDebugParameter()) return;
+    if (hasAnalyticsDebugParameter()) return;
+    // Both home URLs already identify their language. A shared link may reach
+    // the page without its fragment, so the redirect must never depend on it.
+    if (isSiteHome(window.location.pathname)) {
+      rememberPoppyLanguage(language);
+      return;
+    }
     try {
       const savedLanguage = window.localStorage.getItem(languageStorageKey);
       if ((savedLanguage === "pl" || savedLanguage === "en") && savedLanguage !== language) {
