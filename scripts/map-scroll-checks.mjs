@@ -20,8 +20,8 @@ export async function checkMapScrollStability({ send, evaluate, navigate, until,
         await navigate(language === "pl" ? "/" : "/en/");
         await evaluate("document.querySelector('.poppy-cookie button')?.click()");
         await evaluate("document.fonts.ready.then(() => true)");
-        await evaluate("document.querySelector('.pp-nav a[href$=\"#firmy\"]').click()");
-        await until(() => evaluate("Math.abs(document.querySelector('#firmy').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3"), "Map navigation did not align with the header");
+        await evaluate("document.querySelector('.pp-nav a[href$=\"#mapa\"]').click()");
+        await until(() => evaluate("Math.abs(document.querySelector('#mapa').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3"), "Map navigation did not align with the header");
         // Do not race native test scrolls against the anchor's smooth animation.
         await until(() => evaluate("!document.documentElement.classList.contains('lenis-scrolling')"), "Map anchor scrolling did not finish");
         await delay(350);

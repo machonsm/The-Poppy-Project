@@ -72,14 +72,15 @@ export async function checkCompanyMap({ send, evaluate, navigate, until, delay }
       assert.equal(await evaluate("document.querySelectorAll('.pfe-company--unlinked').length"), 2);
       assert(await evaluate("Array.from(document.querySelectorAll('a.pfe-company')).every(a => a.href.startsWith('https://') && a.target === '_blank' && a.relList.contains('noopener') && a.relList.contains('noreferrer'))"), "Company website links are invalid");
       const hasReport = await evaluate("!!document.querySelector('#raport [data-download-kind=report]')");
+      const mapHash = hasReport ? "#mapa" : "#firmy";
       assert.equal(await evaluate("document.querySelector('.pp-hero__map-link').getAttribute('href')"), hasReport ? "#raport" : "#firmy");
-      const openMap = () => evaluate("(() => { if (getComputedStyle(document.querySelector('.pp-nav')).display === 'none') document.querySelector('.pp-menu-toggle').click(); Array.from(document.querySelectorAll('.pp-nav a')).find(a => a.hash === '#firmy').click(); })()");
-      const mapAligned = () => evaluate("Math.abs(document.querySelector('#firmy').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3");
+      const openMap = () => evaluate(`(() => { if (getComputedStyle(document.querySelector('.pp-nav')).display === 'none') document.querySelector('.pp-menu-toggle').click(); Array.from(document.querySelectorAll('.pp-nav a')).find(a => a.hash === ${JSON.stringify(mapHash)}).click(); })()`);
+      const mapAligned = () => evaluate("Math.abs(document.querySelector('.pfe').getBoundingClientRect().top - document.querySelector('.pp-header').getBoundingClientRect().bottom) < 3");
       await openMap();
       await until(mapAligned, "Map navigation exposed the previous red section below the header");
       await navigate(language === "pl" ? "/materialy/" : "/en/resources/");
       await openMap();
-      await until(() => evaluate("!!document.querySelector('#firmy')"), "Cross-page map navigation failed");
+      await until(() => evaluate(`location.hash === ${JSON.stringify(mapHash)} && !!document.querySelector('.pfe')`), "Cross-page map navigation failed");
       await until(mapAligned, "Cross-page map link exposed the previous red section below the header");
       await delay(300);
       if (process.env.POPPY_MAP_SCREENSHOTS && language === "pl") {

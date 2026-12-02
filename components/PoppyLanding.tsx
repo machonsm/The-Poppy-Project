@@ -15,7 +15,7 @@ import { WorkMotif } from "@/components/brand/WorkMotif";
 import { usePoppyHover } from "@/components/motion/usePoppyHover";
 import { usePoppyScroll } from "@/components/motion/usePoppyScroll";
 
-import { reportReleaseEnabled, siteFeatures } from "@/lib/features";
+import { interactiveMapSectionId, reportReleaseEnabled, siteFeatures } from "@/lib/features";
 import { sitePath } from "@/lib/site-path";
 import { useCookieConsent } from "@/lib/cookie-consent";
 import { languageHome } from "@/lib/language-routes";
@@ -117,7 +117,7 @@ export function PoppyLanding({ initialLanguage = "pl", initialEventDay = "" }: {
   const c = content[language];
   const mapAsset = reportReleaseEnabled ? reportAssets[language] : { ...mapAssets[language], width: 595, height: 842 };
   const publicationSectionId = reportReleaseEnabled ? "raport" : "mapa";
-  const mapTarget = reportReleaseEnabled || !siteFeatures.companyMap ? publicationSectionId : "firmy";
+  const mapTarget = reportReleaseEnabled || !siteFeatures.companyMap ? publicationSectionId : interactiveMapSectionId;
   const publicationYear = reportReleaseEnabled ? 2026 : 2025;
   const downloadAttributes = {
     "data-download-id": reportReleaseEnabled ? "polish-femtech-report-2026" : "polish-femtech-map-2025",

@@ -11,13 +11,13 @@ import { usePoppyBlooms } from "@/components/motion/usePoppyBlooms";
 import { isSiteHome, sitePath } from "@/lib/site-path";
 import { languageHome, type PoppyLanguage } from "@/lib/language-routes";
 import { privacyRoutes } from "@/data/privacy";
-import { reportReleaseEnabled } from "@/lib/features";
+import { interactiveMapSectionId, reportReleaseEnabled } from "@/lib/features";
 
 export type { PoppyLanguage } from "@/lib/language-routes";
 
 const navigation = {
   pl: [
-    { label: reportReleaseEnabled ? "Interaktywna Mapa FemTechu" : "Mapa FemTechu", href: "/#firmy" },
+    { label: reportReleaseEnabled ? "Interaktywna Mapa FemTechu" : "Mapa FemTechu", href: `/#${interactiveMapSectionId}` },
     { label: "Materiały", href: "/materialy/" },
     { label: "Wydarzenia", href: "/#wydarzenia" },
     { label: "Artykuły", href: "/artykuly/" },
@@ -26,7 +26,7 @@ const navigation = {
     { label: "Kontakt", href: "/#kontakt" }
   ],
   en: [
-    { label: reportReleaseEnabled ? "Interactive FemTech Map" : "FemTech map", href: "/en/#firmy" },
+    { label: reportReleaseEnabled ? "Interactive FemTech Map" : "FemTech map", href: `/en/#${interactiveMapSectionId}` },
     { label: "Resources", href: "/en/resources/" },
     { label: "Events", href: "/en/#wydarzenia" },
     { label: "Articles", href: "/en/articles/" },

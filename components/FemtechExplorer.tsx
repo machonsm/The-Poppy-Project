@@ -6,7 +6,7 @@ import { femtechCompanies, femtechSectors, femtechCategories, type FemtechCityId
 import { polandCities, polandMapViewBox, polandOutlinePath, polandMapAttribution } from "@/data/poland-map";
 import type { PoppyLanguage } from "@/components/PoppyChrome";
 import { FluidLink } from "@/components/ui/FluidButton";
-import { reportReleaseEnabled } from "@/lib/features";
+import { interactiveMapSectionId, reportReleaseEnabled } from "@/lib/features";
 import { femtechSectorColor, femtechMarkerInk } from "@/data/femtech-sector-colors";
 import "./femtech-explorer.css";
 
@@ -95,7 +95,7 @@ export function FemtechExplorer({ language }: { language: PoppyLanguage }) {
     }</li>;
   };
 
-  return <section className={`pfe pp-section${reportReleaseEnabled ? " pfe--sector-colors pfe--compact" : ""}`} id="firmy" aria-labelledby="pfe-title" style={reportReleaseEnabled ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
+  return <section className={`pfe pp-section${reportReleaseEnabled ? " pfe--sector-colors pfe--compact" : ""}`} id={interactiveMapSectionId} aria-labelledby="pfe-title" style={reportReleaseEnabled ? { "--pfe-map-color": mapColor } as CSSProperties : undefined}>
     <div className="pp-container">
       <div className="pfe-heading">
         <div><h2 id="pfe-title">{c.title}<br />{reportReleaseEnabled ? <span className="pfe-heading__accent">{c.titleAccent}</span> : <em>{c.titleAccent}</em>}</h2><p className="pfe-heading__intro">{c.intro}</p></div>

@@ -172,7 +172,7 @@ export function usePoppyScroll(rootRef: RefObject<HTMLDivElement | null>) {
         let targetId: string;
         try { targetId = decodeURIComponent(initialHash.slice(1)); } catch { return; }
         const target = document.getElementById(targetId) ??
-          (targetId === "mapa" && mapSection?.id === "raport" ? mapSection : null);
+          (targetId === "firmy" ? root.querySelector<HTMLElement>(".pfe#mapa") : null);
         if (!target) return;
         if (target.id !== targetId) {
           window.history.replaceState(window.history.state, "", `#${target.id}`);

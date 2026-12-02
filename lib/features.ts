@@ -10,3 +10,5 @@ export const siteFeatures = {
 
 export const reportReleaseEnabled = process.env.NEXT_PUBLIC_SITE_ENV === "staging" ||
   process.env.NEXT_PUBLIC_SITE_ENV === "production";
+
+export const interactiveMapSectionId = reportReleaseEnabled ? "mapa" : "firmy";
